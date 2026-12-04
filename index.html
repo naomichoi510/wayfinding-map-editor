@@ -47,7 +47,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mu
 .stage{position:relative;background:var(--stage);min-width:0;min-height:0;overflow:hidden}
 #cv{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv.panning{cursor:grabbing}
-.it{cursor:move}
+.it,#baseG [data-eid]{cursor:move}
+#baseG text{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+#cv.lang-en #baseG #labels-ko,#cv.lang-en #baseG [id$="-ko"]{display:none}
+#cv.lang-en #baseG #labels-en,#cv.lang-en #baseG .en,#cv.lang-en #baseG [id$="-en"]{display:inline!important}
 .drop{position:absolute;inset:24px;border:2px dashed #AFBCCA;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);background:rgba(245,247,248,.6)}
 .drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .float{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 4px 16px rgba(10,20,35,.1)}
@@ -71,7 +74,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mu
     <aside class="left">
       <div class="sec"><h3>매장·시설</h3><div class="tiles" id="palBlocks"></div></div>
       <div class="sec"><h3>아이콘</h3><div class="icons" id="palIcons"></div></div>
-      <div class="sec"><h3>추가한 요소</h3><div class="list" id="list"></div></div>
+      <div class="sec"><h3>요소 목록</h3><div class="list" id="list"></div></div>
     </aside>
     <section class="stage" id="stage">
       <svg id="cv" xmlns="http://www.w3.org/2000/svg" aria-label="지도 편집 화면">
@@ -107,6 +110,7 @@ const ICONS={
  train:{n:'타는 곳',en:'Platform',c:C.b800,d:'M12.0001 6.28564C9.71443 6.28564 7.42871 6.57136 7.42871 8.57136V13.9999C7.42871 15.1028 8.32585 15.9999 9.42871 15.9999L8.57157 16.8571V17.1428H9.84585L10.9887 15.9999H13.143L14.2859 17.1428H15.4287V16.8571L14.5716 15.9999C15.6744 15.9999 16.5716 15.1028 16.5716 13.9999V8.57136C16.5716 6.57136 14.5259 6.28564 12.0001 6.28564ZM9.42871 14.8571C8.95443 14.8571 8.57157 14.4742 8.57157 13.9999C8.57157 13.5256 8.95443 13.1428 9.42871 13.1428C9.903 13.1428 10.2859 13.5256 10.2859 13.9999C10.2859 14.4742 9.903 14.8571 9.42871 14.8571ZM11.4287 10.8571H8.57157V8.57136H11.4287V10.8571ZM12.5716 10.8571V8.57136H15.4287V10.8571H12.5716ZM14.5716 14.8571C14.0973 14.8571 13.7144 14.4742 13.7144 13.9999C13.7144 13.5256 14.0973 13.1428 14.5716 13.1428C15.0459 13.1428 15.4287 13.5256 15.4287 13.9999C15.4287 14.4742 15.0459 14.8571 14.5716 14.8571Z'},
  exit:{n:'출입구',en:'Exit',c:C.g600,d:'M14.8566 9.14289L14.0509 9.94861L15.5252 11.4286H9.71373V12.5715H15.5252L14.0509 14.0457L14.8566 14.8572L17.7137 12L14.8566 9.14289ZM7.42801 8.00003H11.9994V6.85718H7.42801C6.79944 6.85718 6.28516 7.37146 6.28516 8.00003V16C6.28516 16.6286 6.79944 17.1429 7.42801 17.1429H11.9994V16H7.42801V8.00003Z'},
  accessible:{n:'장애인',en:'Accessible',c:C.b400,d:'M11.9993 8.57136C12.6305 8.57136 13.1422 8.05968 13.1422 7.4285C13.1422 6.79732 12.6305 6.28564 11.9993 6.28564C11.3681 6.28564 10.8564 6.79732 10.8564 7.4285C10.8564 8.05968 11.3681 8.57136 11.9993 8.57136ZM16 12.5715V11.4287C15.12 11.4401 14.2343 11.0001 13.6743 10.383L12.9371 9.56581C12.84 9.45724 12.72 9.37152 12.5886 9.30867C12.5829 9.30867 12.5829 9.30295 12.5771 9.30295H12.5714C12.3714 9.18867 12.1429 9.13152 11.8914 9.15438C11.2914 9.20581 10.8571 9.73724 10.8571 10.3372V13.7144C10.8571 14.343 11.3714 14.8572 12 14.8572H14.8571V17.7144H16V14.5715C16 13.943 15.4857 13.4287 14.8571 13.4287H13.1429V11.4572C13.88 12.0687 15 12.5658 16 12.5715ZM12.4743 15.4287C12.24 16.0915 11.6057 16.5715 10.8571 16.5715C9.90857 16.5715 9.14286 15.8058 9.14286 14.8572C9.14286 14.1087 9.62286 13.4801 10.2857 13.2401V12.0572C8.98286 12.3201 8 13.4744 8 14.8572C8 16.4344 9.28 17.7144 10.8571 17.7144C12.24 17.7144 13.3943 16.7315 13.6571 15.4287H12.4743Z'},
+ tvm:{n:'자동발매기',en:'Ticket Machine',c:C.b400,t:'translate(5.14 5.14) scale(0.571)',d:'M17 2H7c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 4H7V4h10v2zm3 16H4c-1.1 0-2-.9-2-2v-1h20v1c0 1.1-.9 2-2 2zm-1.47-11.81C18.21 9.47 17.49 9 16.7 9H7.3c-.79 0-1.51.47-1.83 1.19L2 18h20l-3.47-7.81zM9 16H8v-1h1v1zm0-2H8v-1h1v1zm0-2H8v-1h1v1zm3 4h-1v-1h1v1zm0-2h-1v-1h1v1zm0-2h-1v-1h1v1zm3 4h-1v-1h1v1zm0-2h-1v-1h1v1zm0-2h-1v-1h1v1z'},
  ticket:{n:'매표소',en:'Ticket Office',c:C.b400,eo:1,d:'M6.12207 8.08154H17.8772V10.4326C17.4615 10.4326 17.0628 10.5977 16.7689 10.8916C16.475 11.1856 16.3098 11.5842 16.3098 11.9999C16.3098 12.4156 16.475 12.8143 16.7689 13.1082C17.0628 13.4021 17.4615 13.5673 17.8772 13.5673V15.9183H6.12207V13.5673C6.53776 13.5673 6.93642 13.4021 7.23035 13.1082C7.52429 12.8143 7.68942 12.4156 7.68942 11.9999C7.68942 11.5842 7.52429 11.1856 7.23035 10.8916C6.93642 10.5977 6.53776 10.4326 6.12207 10.4326V8.08154ZM13.567 9.25705H14.3506V10.4326H13.567V9.25705ZM13.567 11.4122H14.3506V12.5877H13.567V11.4122ZM13.567 13.5673H14.3506V14.7428H13.567V13.5673Z'}
 };
 const BLOCKS={
@@ -115,85 +119,129 @@ const BLOCKS={
  facility:{n:'시설 블록',fill:C.b100,ink:C.b800},
  room:{n:'운영시설 블록',fill:C.n100,ink:C.n500}
 };
-const EN={'화장실':'Restroom','매표소':'Ticket Office','타는 곳':'Platform','출입구':'Exit','엘리베이터':'Elevator','에스컬레이터':'Escalator','계단':'Stairs','운영시설':'Staff Only','역무실':'Station Office','편의점':'Convenience Store','카페':'Café','약국':'Pharmacy','수유실':'Nursing Room','안내':'Information','현재 위치':'You are here'};
+const EN={'맞 이 방':'Waiting Area','맞이방':'Waiting Area','자동발매기':'Ticket Machine','화장실':'Restroom','매표소':'Ticket Office','타는 곳':'Platform','출입구':'Exit','엘리베이터':'Elevator','에스컬레이터':'Escalator','계단':'Stairs','운영시설':'Staff Only','역무실':'Station Office','편의점':'Convenience Store','카페':'Café','약국':'Pharmacy','수유실':'Nursing Room','안내':'Information','현재 위치':'You are here'};
+
 
 /* ---------- state ---------- */
-const KEY='svg-facility-editor.v1';
-let base=null;     // {inner, vb:[x,y,w,h], attrs}
-let items=[];      // added elements
+const KEY='svg-facility-editor.v2';
+let base=null;     // {inner, vb, w, h, attrs, ns} — the opened map; inner is kept in sync with the live DOM
+let items=[];      // elements added in this editor
 let sel=new Set(), hist=[], fut=[], lang='ko', vb={x:0,y:0,w:1000,h:600}, docName='';
 const $=id=>document.getElementById(id), cv=$('cv');
 let nid=1; const uid=()=>'n'+Date.now().toString(36)+(nid++);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r1=v=>Math.round(v*10)/10;
+const isBase=id=>String(id).startsWith('b:');
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify({base,items,docName}));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.base){base=d.base; items=d.items||[]; docName=d.docName||'';}}catch(e){}}
-function checkpoint(){hist.push(JSON.stringify(items)); if(hist.length>100) hist.shift(); fut=[]; updUndo();}
-function undo(){if(!hist.length) return; fut.push(JSON.stringify(items)); items=JSON.parse(hist.pop()); prune(); refresh();}
-function redo(){if(!fut.length) return; hist.push(JSON.stringify(items)); items=JSON.parse(fut.pop()); prune(); refresh();}
+function snap(){return JSON.stringify({items,inner:base?base.inner:''});}
+function restore(s){const o=JSON.parse(s); items=o.items; if(base){base.inner=o.inner; renderBase();}}
+function checkpoint(){hist.push(snap()); if(hist.length>60) hist.shift(); fut=[]; updUndo();}
+function undo(){if(!hist.length) return; fut.push(snap()); restore(hist.pop()); prune(); refresh();}
+function redo(){if(!fut.length) return; hist.push(snap()); restore(fut.pop()); prune(); refresh();}
 function updUndo(){$('bUndo').disabled=!hist.length; $('bRedo').disabled=!fut.length;}
-function prune(){for(const id of [...sel]) if(!items.find(e=>e.id===id)) sel.delete(id);}
+function prune(){for(const id of [...sel]) if(!(isBase(id)?bEl(id):items.find(e=>e.id===id))) sel.delete(id);}
 const byId=id=>items.find(e=>e.id===id);
 
 /* ---------- text ---------- */
-const txt=e=>lang==='en'?((e.en&&String(e.en).trim())?e.en:(EN[(e.text||'').trim()]||e.text||'')):(e.text||'');
+const enOf=e=>(e.en&&String(e.en).trim())?e.en:(EN[(e.text||'').trim()]||e.text||'');
+const txt=e=>lang==='en'?enOf(e):(e.text||'');
 function tsp(lines,x,cy,fs,lh){const y0=cy-(lines.length-1)*lh/2+fs*0.35; return lines.map((l,i)=>`<tspan x="${r1(x)}" y="${r1(y0+i*lh)}">${esc(l)}</tspan>`).join('');}
 const tw=(s,fs)=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>0x2E80?fs:/[A-Z]/.test(c)?fs*.66:/[ilj.,'·]/.test(c)?fs*.3:fs*.56),0);
 
-/* ---------- drawing (same markup for screen and export) ---------- */
+/* ---------- drawing added elements (same markup for screen and export) ---------- */
 function iconSVG(type,x,y,s){const I=ICONS[type]||ICONS.info, k=s/24;
-  return `<circle class="ico-bg" cx="${r1(x+s/2)}" cy="${r1(y+s/2)}" r="${r1(s/2)}" fill="${I.c}"/><path class="ico-glyph" transform="translate(${r1(x)} ${r1(y)})${k!==1?` scale(${k})`:''}" d="${I.d}" fill="#FFFFFF"${I.eo?' fill-rule="evenodd"':''}/>`;}
-function itemSVG(e){
-  if(e.k==='icon'){const s=e.s||24, t=txt(e), cx=e.x+s/2, cy=e.y+s/2; let out={shape:iconSVG(e.type,e.x,e.y,s),label:''};
-    if(t&&e.lp!=='none'){const col=e.type==='train'?C.b800:C.n600, ls=t.split('\n'), fs=11, lh=14;
-      const a=e.lp==='below'?'middle':e.lp==='left'?'end':'start', x=e.lp==='below'?cx:e.lp==='left'?e.x-4:e.x+s+4, y=e.lp==='below'?e.y+s+6+ls.length*lh/2:cy;
-      out.label=`<text font-family="${FONT}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="${a}">${tsp(ls,x,y,fs,lh)}</text>`;}
-    return out;}
-  if(e.k==='block'){const B=BLOCKS[e.v]||BLOCKS.store, t=txt(e), ls=t?t.split('\n'):[];
-    if(e.v==='store'||e.v==='storeGray'){// Figma 매장 chip: 24×24 rounded square behind a centred name
-      const sq=e.sq||24, cx=e.x, cy=e.y;
-      return {shape:`<rect x="${r1(cx-sq/2)}" y="${r1(cy-sq/2)}" width="${sq}" height="${sq}" rx="4" fill="${B.fill}"/>`,
-        label:t?`<text font-family="${FONT}" font-size="11" font-weight="500" fill="${B.ink}" text-anchor="middle">${tsp(ls,cx,cy,11,13)}</text>`:''};}
-    return {shape:`<rect x="${r1(e.x)}" y="${r1(e.y)}" width="${r1(e.w)}" height="${r1(e.h)}" rx="4" fill="${B.fill}"/>`,
-      label:t?`<text font-family="${FONT}" font-size="11" font-weight="500" fill="${B.ink}" text-anchor="middle">${tsp(ls,e.x+e.w/2,e.y+e.h/2,11,13)}</text>`:''};}
-  if(e.k==='text'){const ls=txt(e).split('\n'), fs=e.fs||18, col=e.c||C.n400;
-    return {shape:'',label:`<text font-family="${FONT}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle"${e.ls?` letter-spacing="${e.ls}"`:''}>${tsp(ls,e.x,e.y,fs,fs*1.3)}</text>`};}
-  if(e.k==='you'){const cx=e.x,cy=e.y; return {shape:`<circle cx="${cx}" cy="${cy}" r="22" fill="${C.b500}" fill-opacity="0.35"/><circle cx="${cx}" cy="${cy}" r="11" fill="#FFFFFF"/><circle cx="${cx}" cy="${cy}" r="7" fill="${C.b500}"/>`,label:''};}
-  if(e.k==='dest'){return {shape:`<path transform="translate(${r1(e.x-14)} ${r1(e.y-36)})" d="M14 0C6.27 0 0 6.27 0 14C0 24.5 14 36 14 36C14 36 28 24.5 28 14C28 6.27 21.73 0 14 0Z" fill="${C.red}"/><circle cx="${e.x}" cy="${r1(e.y-22)}" r="5.5" fill="#FFFFFF"/>`,label:''};}
-  return {shape:'',label:''};}
-function bbox(e){if(e.k==='icon'){const s=e.s||24; return {x:e.x,y:e.y,w:s,h:s};}
+  return `<circle class="ico-bg" cx="${r1(x+s/2)}" cy="${r1(y+s/2)}" r="${r1(s/2)}" fill="${I.c}"/><path class="ico-glyph" transform="translate(${r1(x)} ${r1(y)})${k!==1?` scale(${k})`:''}${I.t?' '+I.t:''}" d="${I.d}" fill="#FFFFFF"${I.eo?' fill-rule="evenodd"':''}/>`;}
+function labelSVG(e,t){
+  if(!t) return '';
+  if(e.k==='icon'){if(e.lp==='none') return ''; const s=e.s||24, cx=e.x+s/2, cy=e.y+s/2, col=e.type==='train'?C.b800:C.n600, ls=t.split('\n'), fs=11, lh=14;
+    const a=e.lp==='below'?'middle':e.lp==='left'?'end':'start', x=e.lp==='below'?cx:e.lp==='left'?e.x-4:e.x+s+4, y=e.lp==='below'?e.y+s+8+ls.length*lh/2:cy;
+    return `<text font-family="${FONT}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="${a}">${tsp(ls,x,y,fs,lh)}</text>`;}
+  if(e.k==='block'){const B=BLOCKS[e.v]||BLOCKS.store, ls=t.split('\n'), chip=e.v==='store'||e.v==='storeGray';
+    return `<text font-family="${FONT}" font-size="11" font-weight="500" fill="${B.ink}" text-anchor="middle">${tsp(ls,chip?e.x:e.x+e.w/2,chip?e.y:e.y+e.h/2,11,13)}</text>`;}
+  if(e.k==='text'){const ls=t.split('\n'), fs=e.fs||18; return `<text font-family="${FONT}" font-size="${fs}" font-weight="700" fill="${e.c||C.n400}" text-anchor="middle"${e.ls?` letter-spacing="${e.ls}"`:''}>${tsp(ls,e.x,e.y,fs,fs*1.3)}</text>`;}
+  return '';}
+function shapeSVG(e){
+  if(e.k==='icon') return iconSVG(e.type,e.x,e.y,e.s||24);
+  if(e.k==='block'){const B=BLOCKS[e.v]||BLOCKS.store; if(e.v==='store'||e.v==='storeGray'){const sq=24; return `<rect x="${r1(e.x-sq/2)}" y="${r1(e.y-sq/2)}" width="${sq}" height="${sq}" rx="4" fill="${B.fill}"/>`;}
+    return `<rect x="${r1(e.x)}" y="${r1(e.y)}" width="${r1(e.w)}" height="${r1(e.h)}" rx="4" fill="${B.fill}"/>`;}
+  if(e.k==='you'){const cx=e.x,cy=e.y; return `<circle cx="${cx}" cy="${cy}" r="22" fill="${C.b500}" fill-opacity="0.35"/><circle cx="${cx}" cy="${cy}" r="11" fill="#FFFFFF"/><circle cx="${cx}" cy="${cy}" r="7" fill="${C.b500}"/>`;}
+  return '';}
+function bboxItem(e){if(e.k==='icon'){const s=e.s||24; return {x:e.x,y:e.y,w:s,h:s};}
   if(e.k==='block'&&(e.v==='store'||e.v==='storeGray')){const ls=(txt(e)||' ').split('\n'), w=Math.max(24,...ls.map(l=>tw(l,11))), h=Math.max(24,ls.length*13); return {x:e.x-w/2,y:e.y-h/2,w,h};}
   if(e.k==='block') return {x:e.x,y:e.y,w:e.w,h:e.h};
   if(e.k==='text'){const ls=txt(e).split('\n'), fs=e.fs||18, w=Math.max(20,...ls.map(l=>tw(l,fs))), h=ls.length*fs*1.3; return {x:e.x-w/2,y:e.y-h/2,w,h};}
   if(e.k==='you') return {x:e.x-22,y:e.y-22,w:44,h:44};
-  if(e.k==='dest') return {x:e.x-14,y:e.y-36,w:28,h:36};
   return {x:e.x,y:e.y,w:10,h:10};}
-const KIND=e=>e.k==='icon'?(ICONS[e.type]?.n||'아이콘'):e.k==='block'?(BLOCKS[e.v]?.n||'블록'):e.k==='text'?'글자':e.k==='you'?'현재 위치':'목적지';
+const KIND=e=>e.k==='icon'?(ICONS[e.type]?.n||'아이콘'):e.k==='block'?(BLOCKS[e.v]?.n||'블록'):e.k==='text'?'글자':'현재 위치';
 const NAME=e=>(e.text||'').replace(/\n/g,' ')||KIND(e);
 
+/* ---------- the opened map's own icons, texts and blocks (made by the station-indoor-map skill) ---------- */
+let baseSvg=null;
+const SVGNS='http://www.w3.org/2000/svg';
+const bEl=id=>baseSvg&&baseSvg.querySelector(`[data-eid="${String(id).slice(2)}"]`);
+const ICON_ID=/^(wc|ticket|tvm|elevator|elev|ev|escalator|esc|stairs|stair|exit|train|nursing|info|pharmacy|store|cafe|food|accessible)[-_]?\d*/i;
+function iconTypeOf(el){const id=(el.id||'').toLowerCase(), m=id.match(/^(wc|ticket|tvm|elevator|elev|ev|escalator|esc|stairs|stair|exit|train|nursing|info|pharmacy|store|cafe|food|accessible)/);
+  if(m) return ({elev:'elevator',ev:'elevator',esc:'escalator',stair:'stairs'})[m[1]]||m[1];
+  const c=el.querySelector('circle'), cls=(c&&c.getAttribute('class'))||''; return /poi-move/.test(cls)?'stairs':/poi-exit/.test(cls)?'exit':/poi-train/.test(cls)?'train':'wc';}
+function kindOfBase(el){return el.getAttribute('data-ek');}
+/* mark every editable element once: icons (children of #icons or ids like wc-01), texts, and blocks in #operations / #facilities */
+function tagBase(){if(!baseSvg) return; let n=0; baseSvg.querySelectorAll('[data-eid]').forEach(x=>n=Math.max(n,+x.getAttribute('data-eid')||0));
+  const tag=(el,k)=>{if(el.hasAttribute('data-eid')) return; el.setAttribute('data-eid',String(++n)); el.setAttribute('data-ek',k); if(!el.hasAttribute('data-t0')) el.setAttribute('data-t0',el.getAttribute('transform')||'');};
+  const icons=baseSvg.querySelector('#icons');
+  if(icons) for(const g of icons.children) if(g.tagName.toLowerCase()==='g') tag(g,'icon');
+  baseSvg.querySelectorAll('g[id]').forEach(g=>{if(!g.hasAttribute('data-eid')&&ICON_ID.test(g.id)&&g.querySelector('circle')&&g.closest('#icons,svg')) tag(g,'icon');});
+  baseSvg.querySelectorAll('text').forEach(t=>{if(t.closest('[data-ek="icon"]')) return; tag(t,'text');});
+  for(const gid of ['operations','facilities']){const g=baseSvg.querySelector('#'+gid); if(g) for(const b of g.children) if(/^(rect|path|polygon|g)$/i.test(b.tagName)) tag(b,'block');}}
+function pairOf(t){const id=t.id||''; let pid=null; if(/-ko$/.test(id)) pid=id.replace(/-ko$/,'-en'); else if(/-en$/.test(id)) pid=id.replace(/-en$/,'-ko'); return pid?baseSvg.querySelector('#'+CSS.escape(pid)):null;}
+const isEnText=t=>/-en$/.test(t.id||'')||!!t.closest('#labels-en,.en');
+function koOf(t){return isEnText(t)?(pairOf(t)||t):t;}
+function getText(t){if(!t) return ''; const sp=t.querySelectorAll('tspan'); return sp.length?[...sp].map(s=>s.textContent).join('\n'):t.textContent;}
+function setText(t,v){const sp=[...t.querySelectorAll('tspan')]; const lines=String(v).split('\n');
+  if(!sp.length&&lines.length===1){t.textContent=v; return;}
+  const first=sp[0], x=first?first.getAttribute('x'):t.getAttribute('x'), y0=first?+first.getAttribute('y'):+t.getAttribute('y'), lh=sp.length>1?(+sp[1].getAttribute('y')-+sp[0].getAttribute('y'))||14:14;
+  t.textContent=''; lines.forEach((l,i)=>{const s=document.createElementNS(SVGNS,'tspan'); if(x!=null) s.setAttribute('x',x); if(!isNaN(y0)) s.setAttribute('y',r1(y0+i*lh)); s.textContent=l; t.appendChild(s);});}
+function offsetOf(el){return {dx:+el.getAttribute('data-dx')||0,dy:+el.getAttribute('data-dy')||0};}
+function setOffset(el,dx,dy){if(!el) return; dx=r1(dx); dy=r1(dy); el.setAttribute('data-dx',dx); el.setAttribute('data-dy',dy); const t0=el.getAttribute('data-t0')||''; const m=t0.match(/^\s*translate\(\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?\s*\)\s*$/); const t=m?`translate(${r1(+m[1]+dx)} ${r1((+m[2]||0)+dy)})`:(dx||dy?`translate(${dx} ${dy})`:'')+(t0?' '+t0:''); if(t.trim()) el.setAttribute('transform',t.trim()); else el.removeAttribute('transform');}
+/* things that travel with a base element: an icon's label (label-<id>-ko/en), a text's English twin */
+function companions(el){const out=[]; const k=kindOfBase(el);
+  if(k==='text'){const p=pairOf(el); if(p) out.push(p);}
+  if((k==='icon'||k==='block')&&el.id){for(const s of ['-ko','-en','']){const l=baseSvg.querySelector('#'+CSS.escape('label-'+el.id+s)); if(l) out.push(l);}}
+  return out;}
+function moveBase(el,dx,dy){const o=offsetOf(el); setOffset(el,o.dx+dx,o.dy+dy); for(const c of companions(el)){if(!c.hasAttribute('data-t0')) c.setAttribute('data-t0',c.getAttribute('transform')||''); const q=offsetOf(c); setOffset(c,q.dx+dx,q.dy+dy);}}
+function syncBase(){if(!baseSvg) return; const xs=new XMLSerializer(); base.inner=[...baseSvg.childNodes].map(n=>n.nodeType===1?xs.serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,''):n.nodeType===3?esc(n.textContent):'').join('');}
+function baseName(el){const k=kindOfBase(el); if(k==='text') return getText(koOf(el)).replace(/\n/g,' ')||el.id||'글자';
+  if(k==='icon'){const lab=el.id&&baseSvg.querySelector('#'+CSS.escape('label-'+el.id+'-ko')); return (lab&&getText(lab))||ICONS[iconTypeOf(el)]?.n||el.id||'아이콘';}
+  return el.getAttribute('data-name')||el.id||'블록';}
+function baseKind(el){const k=kindOfBase(el); return k==='icon'?(ICONS[iconTypeOf(el)]?.n||'아이콘'):k==='text'?'글자':'블록';}
+function baseList(){if(!baseSvg) return []; return [...baseSvg.querySelectorAll('[data-eid]')].filter(el=>!(kindOfBase(el)==='text'&&isEnText(el)&&pairOf(el)));}
+
 /* ---------- render ---------- */
-function renderBase(){$('baseG').innerHTML=base?`<svg x="${base.vb[0]}" y="${base.vb[1]}" width="${base.vb[2]}" height="${base.vb[3]}" viewBox="${base.vb.join(' ')}" overflow="visible">${base.inner}</svg>`:''; $('drop').hidden=!!base;}
-function renderItems(){$('itemsG').innerHTML=items.map(e=>{const p=itemSVG(e); return `<g class="it" data-id="${e.id}">${p.shape}${p.label}</g>`;}).join('');}
+function renderBase(){$('baseG').innerHTML=base?`<svg x="${base.vb[0]}" y="${base.vb[1]}" width="${base.vb[2]}" height="${base.vb[3]}" viewBox="${base.vb.join(' ')}" overflow="visible">${base.inner}</svg>`:''; baseSvg=$('baseG').firstElementChild; $('drop').hidden=!!base; if(base){tagBase(); syncBase();}}
+function renderItems(){$('itemsG').innerHTML=items.map(e=>`<g class="it" data-id="${e.id}">${shapeSVG(e)}${labelSVG(e,txt(e))}</g>`).join('');}
 const px=()=>vb.w/Math.max(1,cv.clientWidth);
+function screenBox(el){const r=el.getBoundingClientRect(), M=cv.getScreenCTM().inverse(); const p=cv.createSVGPoint(); p.x=r.left;p.y=r.top; const a=p.matrixTransform(M); p.x=r.right;p.y=r.bottom; const b=p.matrixTransform(M); return {x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y};}
 function renderSel(){const k=px(); let s='';
-  for(const id of sel){const e=byId(id); if(!e) continue; const b=bbox(e); s+=`<rect x="${b.x-3*k}" y="${b.y-3*k}" width="${b.w+6*k}" height="${b.h+6*k}" fill="none" stroke="${C.b500}" stroke-width="${1.5*k}" stroke-dasharray="${4*k} ${3*k}" pointer-events="none"/>`;
-    if(sel.size===1&&e.k==='block'&&e.v!=='store'&&e.v!=='storeGray'){const hs=8*k; s+=`<rect data-h="se" x="${e.x+e.w-hs/2}" y="${e.y+e.h-hs/2}" width="${hs}" height="${hs}" fill="#FFFFFF" stroke="${C.b500}" stroke-width="${1.5*k}" style="cursor:nwse-resize"/>`;}}
+  for(const id of sel){let b; if(isBase(id)){const el=bEl(id); if(!el) continue; b=screenBox(el);} else {const e=byId(id); if(!e) continue; b=bboxItem(e);}
+    s+=`<rect x="${b.x-3*k}" y="${b.y-3*k}" width="${b.w+6*k}" height="${b.h+6*k}" fill="none" stroke="${C.b500}" stroke-width="${1.5*k}" stroke-dasharray="${4*k} ${3*k}" pointer-events="none"/>`;
+    const e=!isBase(id)&&byId(id); if(sel.size===1&&e&&e.k==='block'&&e.v!=='store'&&e.v!=='storeGray'){const hs=8*k; s+=`<rect data-h="se" x="${e.x+e.w-hs/2}" y="${e.y+e.h-hs/2}" width="${hs}" height="${hs}" fill="#FFFFFF" stroke="${C.b500}" stroke-width="${1.5*k}" style="cursor:nwse-resize"/>`;}}
   $('selG').innerHTML=s;}
 function setVB(){cv.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); renderSel();}
 function fit(){if(!base) return; const W=cv.clientWidth||800,H=cv.clientHeight||500,ar=W/H,[bx,by,bw,bh]=base.vb,pad=Math.max(bw,bh)*0.03; let w=bw+pad*2,h=bh+pad*2; if(w/h>ar) h=w/ar; else w=h*ar; vb={x:bx+bw/2-w/2,y:by+bh/2-h/2,w,h}; setVB();}
-function renderList(){$('list').innerHTML=items.map(e=>`<div class="li${sel.has(e.id)?' sel':''}" data-id="${e.id}"><span>${esc(NAME(e))}</span><small>${esc(KIND(e))}</small></div>`).join('');}
+function renderList(){const rows=baseList().map(el=>['b:'+el.getAttribute('data-eid'),baseName(el),baseKind(el)]).concat(items.map(e=>[e.id,NAME(e),KIND(e)+' · 추가']));
+  $('list').innerHTML=rows.map(([id,n,k])=>`<div class="li${sel.has(id)?' sel':''}" data-id="${id}"><span>${esc(n)}</span><small>${esc(k)}</small></div>`).join('');}
 function refresh(){renderItems(); renderSel(); renderList(); renderInsp(); updUndo(); save();}
 function light(){renderItems(); renderSel(); save();}
 
 /* ---------- inspector ---------- */
 function opt(map,cur){return Object.entries(map).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${esc(v)}</option>`).join('');}
-function renderInsp(){const el=$('insp'), list=[...sel].map(byId).filter(Boolean);
-  if(!list.length){el.innerHTML=`<h3>지도</h3>${base?`<div class="row" style="color:var(--muted);font-size:12px">${r1(base.vb[2])} × ${r1(base.vb[3])}</div>`:''}<div class="row"><label class="btn" for="fOpen">다른 SVG 열기</label></div>`; return;}
-  if(list.length>1){el.innerHTML=`<h3>${list.length}개 선택</h3><div class="row"><button class="btn" id="iDup">복제</button><button class="btn danger" id="iDel">삭제</button></div>`; $('iDup').onclick=dup; $('iDel').onclick=del; return;}
-  const e=list[0]; let h=`<h3>${esc(KIND(e))}</h3>`;
-  const multi=e.k!=='icon';
-  if(e.k!=='you'&&e.k!=='dest'){
+function renderInsp(){const el=$('insp'), ids=[...sel].filter(id=>isBase(id)?bEl(id):byId(id));
+  if(!ids.length){el.innerHTML=`<h3>지도</h3>${base?`<div class="row" style="color:var(--muted);font-size:12px">${r1(base.vb[2])} × ${r1(base.vb[3])}</div>`:''}<div class="row"><label class="btn" for="fOpen">다른 SVG 열기</label></div>`; return;}
+  if(ids.length>1){el.innerHTML=`<h3>${ids.length}개 선택</h3><div class="row"><button class="btn" id="iDup">복제</button><button class="btn danger" id="iDel">삭제</button></div>`; $('iDup').onclick=dup; $('iDel').onclick=del; return;}
+  if(isBase(ids[0])) return renderInspBase(bEl(ids[0]));
+  const e=byId(ids[0]); let h=`<h3>${esc(KIND(e))}</h3>`;
+  if(e.k!=='you'){const multi=e.k!=='icon';
     h+=multi?`<label class="f">이름<textarea id="iT">${esc(e.text||'')}</textarea></label><label class="f">영어<textarea id="iEn" placeholder="${esc(EN[(e.text||'').trim()]||'')}">${esc(e.en||'')}</textarea></label>`
             :`<label class="f">라벨<input type="text" id="iT" value="${esc(e.text||'')}"></label><label class="f">영어<input type="text" id="iEn" value="${esc(e.en||'')}" placeholder="${esc(EN[(e.text||'').trim()]||'')}"></label>`;}
   if(e.k==='icon') h+=`<label class="f">아이콘<select id="iType">${opt(Object.fromEntries(Object.entries(ICONS).map(([k,I])=>[k,I.n])),e.type)}</select></label><label class="f">라벨 위치<select id="iLp">${opt({right:'오른쪽',below:'아래',left:'왼쪽',none:'숨김'},e.lp||'right')}</select></label>`;
@@ -210,9 +258,33 @@ function renderInsp(){const el=$('insp'), list=[...sel].map(byId).filter(Boolean
     if(wasChip&&!isChip){e.w=96;e.h=32;e.x-=48;e.y-=16;} if(!wasChip&&isChip){e.x+=e.w/2;e.y+=e.h/2;} renderInsp();},'change');
   bind('iX',t=>{e.x=+t.value||0;}); bind('iY',t=>{e.y=+t.value||0;}); bind('iW',t=>{e.w=Math.max(8,+t.value||8);}); bind('iH',t=>{e.h=Math.max(8,+t.value||8);}); bind('iFs',t=>{e.fs=Math.max(6,+t.value||18);});
   $('iDup').onclick=dup; $('iDel').onclick=del;}
-function syncPos(){const l=[...sel]; if(l.length!==1) return; const e=byId(l[0]); const s=(id,v)=>{const n=$(id); if(n&&document.activeElement!==n) n.value=r1(v);}; s('iX',e.x); s('iY',e.y); if(e.w!=null) s('iW',e.w); if(e.h!=null) s('iH',e.h);}
-function dup(){const l=[...sel].map(byId).filter(Boolean); if(!l.length) return; checkpoint(); const k=Math.max(8,vb.w/80); const n=l.map(e=>({...JSON.parse(JSON.stringify(e)),id:uid(),x:e.x+k,y:e.y+k})); items.push(...n); sel=new Set(n.map(e=>e.id)); refresh();}
-function del(){if(!sel.size) return; checkpoint(); items=items.filter(e=>!sel.has(e.id)); sel.clear(); refresh();}
+function renderInspBase(el){const k=kindOfBase(el), ins=$('insp'); let h=`<h3>${esc(baseKind(el))}</h3>`; const o=offsetOf(el);
+  let ko=null, en=null, lab=null;
+  if(k==='text'){ko=koOf(el); en=pairOf(ko)||(isEnText(el)?el:null); if(en===ko) en=null;}
+  if(k==='icon'&&el.id){ko=baseSvg.querySelector('#'+CSS.escape('label-'+el.id+'-ko'))||baseSvg.querySelector('#'+CSS.escape('label-'+el.id)); en=baseSvg.querySelector('#'+CSS.escape('label-'+el.id+'-en')); lab=ko;}
+  if(k==='text'||lab){h+=`<label class="f">${k==='icon'?'라벨':'글자'}<textarea id="iT">${esc(getText(ko))}</textarea></label>`;
+    if(en) h+=`<label class="f">영어<textarea id="iEn">${esc(getText(en))}</textarea></label>`;}
+  if(k==='icon') h+=`<label class="f">아이콘<select id="iType">${opt(Object.fromEntries(Object.entries(ICONS).map(([t,I])=>[t,I.n])),iconTypeOf(el))}</select></label>`;
+  h+=`<div class="grid2"><label class="f">가로 이동<input type="number" id="iDx" value="${o.dx}"></label><label class="f">세로 이동<input type="number" id="iDy" value="${o.dy}"></label></div>`;
+  h+=`<div class="row"><button class="btn danger" id="iDel">삭제</button></div>`;
+  ins.innerHTML=h;
+  let cp=false; const ck=()=>{if(!cp){checkpoint(); cp=true;}};
+  const done=()=>{syncBase(); renderSel(); renderList(); save();};
+  if($('iT')) $('iT').oninput=ev=>{ck(); setText(ko,ev.target.value); done();};
+  if($('iEn')) $('iEn').oninput=ev=>{ck(); setText(en,ev.target.value); done();};
+  if($('iType')) $('iType').onchange=ev=>{ck(); setIconType(el,ev.target.value); done();};
+  const mv=()=>{ck(); const nx=+$('iDx').value||0, ny=+$('iDy').value||0, c=offsetOf(el); moveBase(el,nx-c.dx,ny-c.dy); done();};
+  $('iDx').oninput=mv; $('iDy').oninput=mv; $('iDel').onclick=del;}
+function setIconType(el,t){const I=ICONS[t]; if(!I) return; const p=el.querySelector('path'), c=el.querySelector('circle');
+  if(p){p.setAttribute('d',I.d); if(I.eo){p.setAttribute('fill-rule','evenodd'); p.setAttribute('clip-rule','evenodd');} else {p.removeAttribute('fill-rule'); p.removeAttribute('clip-rule');} if(I.t) p.setAttribute('transform',I.t); else if(!/translate|scale/.test(p.getAttribute('transform')||'')||p.getAttribute('transform')==='translate(5.14 5.14) scale(0.571)') p.removeAttribute('transform');}
+  if(c){const cls=t==='train'?'poi-train':t==='exit'?'poi-exit':['elevator','escalator','stairs'].includes(t)?'poi-move':'poi-fac'; if(c.hasAttribute('class')) c.setAttribute('class',cls); if(c.hasAttribute('fill')||!c.hasAttribute('class')) c.setAttribute('fill',I.c);}}
+function syncPos(){const l=[...sel]; if(l.length!==1) return; const id=l[0]; const s=(i,v)=>{const n=$(i); if(n&&document.activeElement!==n) n.value=r1(v);};
+  if(isBase(id)){const o=offsetOf(bEl(id)); s('iDx',o.dx); s('iDy',o.dy); return;}
+  const e=byId(id); s('iX',e.x); s('iY',e.y); if(e.w!=null) s('iW',e.w); if(e.h!=null) s('iH',e.h);}
+function dup(){const l=[...sel].filter(id=>!isBase(id)).map(byId).filter(Boolean); if(!l.length){toast('추가한 요소만 복제할 수 있어요'); return;} checkpoint(); const k=Math.max(8,vb.w/80); const n=l.map(e=>({...JSON.parse(JSON.stringify(e)),id:uid(),x:e.x+k,y:e.y+k})); items.push(...n); sel=new Set(n.map(e=>e.id)); refresh();}
+function del(){if(!sel.size) return; checkpoint();
+  for(const id of sel){if(!isBase(id)) continue; const el=bEl(id); if(!el) continue; for(const c of companions(el)) c.remove(); el.remove();}
+  items=items.filter(e=>!sel.has(e.id)); sel.clear(); syncBase(); refresh();}
 
 /* ---------- palette ---------- */
 const icoBtn=(t,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${iconSVG(t,0,0,24)}</svg>`;
@@ -233,27 +305,30 @@ $('palIcons').onclick=ev=>{const b=ev.target.closest('[data-icon]'); if(!b) retu
 $('palBlocks').onclick=ev=>{const b=ev.target.closest('[data-tile]'); if(!b) return; const c=center(), t=b.dataset.tile;
   if(t==='store'||t==='storeGray') add({k:'block',v:t,x:r1(c.x),y:r1(c.y),text:'매장명',en:''});
   else if(t==='facility'||t==='room') add({k:'block',v:t,x:r1(c.x-48),y:r1(c.y-16),w:96,h:32,text:t==='room'?'운영시설':'시설명',en:''});
-  else if(t==='text') add({k:'text',x:r1(c.x),y:r1(c.y),text:'맞 이 방',en:'Concourse',fs:18,c:C.n400});
+  else if(t==='text') add({k:'text',x:r1(c.x),y:r1(c.y),text:'맞 이 방',en:'Waiting Area',fs:18,c:C.n400,ls:'0.3em'});
   else add({k:'you',x:r1(c.x),y:r1(c.y)});};
 $('list').onclick=ev=>{const li=ev.target.closest('[data-id]'); if(!li) return; if(ev.shiftKey){sel.has(li.dataset.id)?sel.delete(li.dataset.id):sel.add(li.dataset.id);} else sel=new Set([li.dataset.id]); renderSel(); renderList(); renderInsp();};
 
 /* ---------- pointer ---------- */
 function mp(ev){const pt=cv.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; return pt.matrixTransform(cv.getScreenCTM().inverse());}
+/* base offsets are in the map's own units; the nested svg shares the canvas coordinates, so canvas deltas apply directly */
 let drag=null;
+function hitId(t){const g=t.closest('.it'); if(g) return g.dataset.id; const b=t.closest('[data-eid]'); if(b&&baseSvg&&baseSvg.contains(b)){let el=b; if(kindOfBase(el)==='text'&&isEnText(el)&&pairOf(el)) el=pairOf(el); return 'b:'+el.getAttribute('data-eid');} return null;}
 cv.addEventListener('pointerdown',ev=>{if(ev.button!==0&&ev.button!==1) return; const p=mp(ev); cv.setPointerCapture(ev.pointerId);
-  const h=ev.target.closest('[data-h]'); if(h){const e=byId([...sel][0]); drag={k:'resize',e,p,o:{w:e.w,h:e.h},pre:JSON.stringify(items)}; return;}
-  const g=ev.target.closest('.it'); if(g&&ev.button===0){const id=g.dataset.id;
-    if(ev.shiftKey){sel.has(id)?sel.delete(id):sel.add(id);} else if(!sel.has(id)) sel=new Set([id]);
-    renderSel(); renderList(); renderInsp(); drag={k:'move',p,start:[...sel].map(i=>{const e=byId(i); return [e,e.x,e.y];}),pre:JSON.stringify(items),moved:false}; return;}
+  const h=ev.target.closest('[data-h]'); if(h){const e=byId([...sel][0]); drag={k:'resize',e,p,o:{w:e.w,h:e.h},pre:snap()}; return;}
+  const id=ev.button===0?hitId(ev.target):null;
+  if(id){if(ev.shiftKey){sel.has(id)?sel.delete(id):sel.add(id);} else if(!sel.has(id)) sel=new Set([id]);
+    renderSel(); renderList(); renderInsp(); drag={k:'move',p,last:p,start:[...sel].filter(i=>!isBase(i)).map(i=>{const e=byId(i); return [e,e.x,e.y];}),bases:[...sel].filter(isBase).map(bEl).filter(Boolean),pre:snap(),moved:false}; return;}
   drag={k:'pan',sx:ev.clientX,sy:ev.clientY,vx:vb.x,vy:vb.y,moved:false}; cv.classList.add('panning');});
 cv.addEventListener('pointermove',ev=>{if(!drag) return;
   if(drag.k==='pan'){const k=px(), dx=ev.clientX-drag.sx, dy=ev.clientY-drag.sy; if(Math.hypot(dx,dy)>3) drag.moved=true; vb.x=drag.vx-dx*k; vb.y=drag.vy-dy*k; setVB(); return;}
   const p=mp(ev), dx=p.x-drag.p.x, dy=p.y-drag.p.y;
-  if(drag.k==='move'){if(!drag.moved&&Math.hypot(dx,dy)<2*px()) return; drag.moved=true; for(const [e,x0,y0] of drag.start){e.x=r1(x0+dx); e.y=r1(y0+dy);} renderItems(); renderSel(); syncPos(); return;}
+  if(drag.k==='move'){if(!drag.moved&&Math.hypot(dx,dy)<2*px()) return; drag.moved=true; for(const [e,x0,y0] of drag.start){e.x=r1(x0+dx); e.y=r1(y0+dy);}
+    const sx=p.x-drag.last.x, sy=p.y-drag.last.y; drag.last=p; for(const el of drag.bases) moveBase(el,sx,sy); renderItems(); renderSel(); syncPos(); return;}
   if(drag.k==='resize'){drag.moved=true; drag.e.w=Math.max(8,r1(drag.o.w+dx)); drag.e.h=Math.max(8,r1(drag.o.h+dy)); renderItems(); renderSel(); syncPos();}});
 function endDrag(){if(!drag) return; cv.classList.remove('panning');
   if(drag.k==='pan'&&!drag.moved){sel.clear(); renderSel(); renderList(); renderInsp();}
-  if((drag.k==='move'||drag.k==='resize')&&drag.moved){hist.push(drag.pre); fut=[]; updUndo(); save(); renderList();}
+  if((drag.k==='move'||drag.k==='resize')&&drag.moved){hist.push(drag.pre); fut=[]; updUndo(); syncBase(); save(); renderList();}
   drag=null;}
 cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('wheel',ev=>{ev.preventDefault(); zoomAt(mp(ev),Math.exp(-ev.deltaY*(ev.ctrlKey?0.01:0.0018)));},{passive:false});
@@ -267,21 +342,22 @@ document.addEventListener('keydown',ev=>{const tag=(ev.target.tagName||'').toLow
   if(ev.key==='Delete'||ev.key==='Backspace'){if(sel.size){ev.preventDefault(); del();} return;}
   if(ev.key==='Escape'){sel.clear(); renderSel(); renderList(); renderInsp(); return;}
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];
-  if(d&&sel.size){ev.preventDefault(); const s=ev.shiftKey?10:1; checkpoint(); for(const id of sel){const e=byId(id); e.x=r1(e.x+d[0]*s); e.y=r1(e.y+d[1]*s);} light(); syncPos();}});
+  if(d&&sel.size){ev.preventDefault(); const s=ev.shiftKey?10:1; checkpoint();
+    for(const id of sel){if(isBase(id)){const el=bEl(id); if(el) moveBase(el,d[0]*s,d[1]*s);} else {const e=byId(id); e.x=r1(e.x+d[0]*s); e.y=r1(e.y+d[1]*s);}}
+    syncBase(); light(); syncPos();}});
 
 /* ---------- open SVG ---------- */
 function openSVG(text,name){let d; try{d=new DOMParser().parseFromString(text,'image/svg+xml');}catch(e){} const root=d&&d.documentElement;
   if(!root||root.nodeName.toLowerCase()!=='svg'||d.querySelector('parsererror')){toast('SVG 파일을 읽지 못했어요'); return;}
-  // a map saved from this editor: its added layer becomes editable again
   const added=root.querySelector('#map-additions'); let restored=[];
-  if(added){const data=added.getAttribute('data-items'); try{restored=JSON.parse(decodeURIComponent(data||''))||[];}catch(e){restored=[];} added.remove();}
+  if(added){try{restored=JSON.parse(decodeURIComponent(added.getAttribute('data-items')||''))||[];}catch(e){restored=[];} added.remove();}
   let v=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
   if(v.length!==4||v.some(isNaN)){const w=parseFloat(root.getAttribute('width'))||1000, h=parseFloat(root.getAttribute('height'))||600; v=[0,0,w,h];}
-  const attrs={}; for(const a of root.attributes) if(!/^(xmlns(:.*)?|viewBox|width|height)$/i.test(a.name)) attrs[a.name]=a.value;
-  const ns={}; for(const a of root.attributes) if(/^xmlns:/.test(a.name)) ns[a.name]=a.value;
-  base={inner:root.innerHTML,vb:v,w:root.getAttribute('width'),h:root.getAttribute('height'),attrs,ns};
+  const attrs={}, ns={}; for(const a of root.attributes){if(/^xmlns:/.test(a.name)) ns[a.name]=a.value; else if(!/^(xmlns|viewBox|width|height)$/i.test(a.name)) attrs[a.name]=a.value;}
+  const xs=new XMLSerializer(); const inner=[...root.childNodes].map(n=>n.nodeType===1?xs.serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,''):n.nodeType===3?esc(n.textContent):'').join('');
+  base={inner,vb:v,w:root.getAttribute('width'),h:root.getAttribute('height'),attrs,ns};
   items=restored.map(e=>({...e,id:e.id||uid()})); hist=[]; fut=[]; sel.clear();
-  docName=(name||'지도').replace(/\.svg$/i,'').replace(/_en$/,''); $('docName').value=docName;
+  docName=(name||'지도').replace(/\.svg$/i,''); $('docName').value=docName;
   renderBase(); refresh(); requestAnimationFrame(fit);}
 $('fOpen').onchange=ev=>{const f=ev.target.files[0]; ev.target.value=''; if(f) f.text().then(t=>openSVG(t,f.name));};
 const stage=$('stage');
@@ -289,29 +365,32 @@ stage.addEventListener('dragover',e=>{e.preventDefault(); $('drop').classList.ad
 stage.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
 stage.addEventListener('drop',e=>{e.preventDefault(); $('drop').classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) f.text().then(t=>openSVG(t,f.name));});
 
-/* ---------- export: original map untouched + one added group, split into stores / facilities / icons / labels ---------- */
+/* ---------- export: the map with its edits (editor marks removed) + one added group; English kept as a hidden twin, like the skill's labels-en ---------- */
+function cleanInner(){return base.inner.replace(/ data-(eid|ek|t0|dx|dy)="[^"]*"/g,'');}
 function exportSVG(){if(!base) return '';
-  const L={stores:[],facilities:[],icons:[],labels:[]}, cnt={}; const nid=b=>{cnt[b]=(cnt[b]||0)+1; return b+'-'+String(cnt[b]).padStart(2,'0');};
-  for(const e of items){const p=itemSVG(e), b=e.k==='icon'?e.type:e.k==='block'?(e.v==='storeGray'?'store':e.v):e.k==='text'?'area-label':e.k==='you'?'you-are-here':'destination', id=nid(b), nm=esc(NAME(e));
-    const layer=e.k==='block'?(e.v==='store'||e.v==='storeGray'?'stores':'facilities'):(e.k==='text'?'labels':'icons');
-    if(p.shape) L[layer].push(`<g id="${id}" class="${e.k==='icon'?'ico-'+e.type:e.k==='block'?'blk-'+e.v:e.k}" data-name="${nm}">${p.shape}</g>`);
-    if(p.label) L.labels.push(`<g id="${id}${p.shape?'-label':''}" data-name="${nm}">${p.label}</g>`);}
-  const css=Object.entries(ICONS).map(([k,I])=>`#map-additions .ico-${k} .ico-bg{fill:${I.c}}`).join('')+Object.entries(BLOCKS).map(([k,B])=>`#map-additions .blk-${k} rect{fill:${B.fill}}`).join('')+`#map-additions text{font-family:${FONT}}`;
+  const L={stores:[],facilities:[],icons:[],'labels-ko':[],'labels-en':[]}, cnt={}; const nid=b=>{cnt[b]=(cnt[b]||0)+1; return 'add-'+b+'-'+String(cnt[b]).padStart(2,'0');};
+  for(const e of items){const shape=shapeSVG(e), b=e.k==='icon'?e.type:e.k==='block'?(e.v==='storeGray'?'store':e.v):e.k==='text'?'area':'you-are-here', id=nid(b), nm=esc(NAME(e));
+    const layer=e.k==='block'?(e.v==='store'||e.v==='storeGray'?'stores':'facilities'):(e.k==='text'?null:'icons');
+    if(shape&&layer) L[layer].push(`<g id="${id}" class="${e.k==='icon'?'ico-'+e.type:e.k==='block'?'blk-'+e.v:e.k}" data-name="${nm}">${shape}</g>`);
+    const ko=labelSVG(e,e.text||''), en=labelSVG(e,enOf(e));
+    if(ko) L['labels-ko'].push(ko.replace('<text ',`<text id="label-${id}-ko" `));
+    if(en) L['labels-en'].push(en.replace('<text ',`<text id="label-${id}-en" `));}
+  const css=Object.entries(ICONS).map(([k,I])=>`#map-additions .ico-${k} .ico-bg{fill:${I.c}}`).join('')+Object.entries(BLOCKS).map(([k,B])=>`#map-additions .blk-${k} rect{fill:${B.fill}}`).join('')+`#map-additions text{font-family:${FONT}}#map-additions .en{display:none}`;
   const data=encodeURIComponent(JSON.stringify(items.map(({id,...r})=>r)));
   const at=Object.entries(base.attrs).map(([k,v])=>` ${k}="${esc(v)}"`).join('')+Object.entries(base.ns||{}).map(([k,v])=>` ${k}="${esc(v)}"`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg"${base.w?` width="${esc(base.w)}"`:''}${base.h?` height="${esc(base.h)}"`:''} viewBox="${base.vb.join(' ')}"${at}>${base.inner}<g id="map-additions" data-items="${data}"><style>${css}</style>`+
-    ['stores','facilities','icons','labels'].map(k=>`<g id="added-${k}">${L[k].join('')}</g>`).join('')+`</g></svg>`;}
-const fname=()=>(($('docName').value||'지도').replace(/[\\/:*?"<>|]/g,'_'))+(lang==='en'?'_en':'')+'.svg';
+  return `<svg xmlns="http://www.w3.org/2000/svg"${base.w?` width="${esc(base.w)}"`:''}${base.h?` height="${esc(base.h)}"`:''} viewBox="${base.vb.join(' ')}"${at}>${cleanInner()}<g id="map-additions" data-items="${data}"><style>${css}</style>`+
+    ['stores','facilities','icons','labels-ko','labels-en'].map(k=>`<g id="added-${k}"${k==='labels-en'?' class="en"':''}>${L[k].join('')}</g>`).join('')+`</g></svg>`;}
+const fname=()=>(($('docName').value||'지도').replace(/[\\/:*?"<>|]/g,'_'))+'.svg';
 $('bSvg').onclick=()=>{const s=exportSVG(); if(!s){toast('먼저 SVG 지도를 여세요'); return;} const u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'})); const a=document.createElement('a'); a.href=u; a.download=fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000); toast('저장했어요');};
 $('bCopy').onclick=()=>{const s=exportSVG(); if(!s){toast('먼저 SVG 지도를 여세요'); return;} navigator.clipboard.writeText(s).then(()=>toast('복사했어요'),()=>toast('복사가 막혔어요. SVG 저장을 쓰세요'));};
-$('langSeg').onclick=ev=>{const b=ev.target.closest('[data-l]'); if(!b) return; lang=b.dataset.l; $('langSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderItems(); renderSel();};
+$('langSeg').onclick=ev=>{const b=ev.target.closest('[data-l]'); if(!b) return; lang=b.dataset.l; $('langSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); cv.classList.toggle('lang-en',lang==='en'); renderItems(); renderSel();};
 $('docName').oninput=e=>{docName=e.target.value; save();};
 $('bUndo').onclick=undo; $('bRedo').onclick=redo;
 function toast(t){const n=$('toast'); n.textContent=t; n.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>n.hidden=true,2600);}
 
 /* ---------- boot ---------- */
 load(); $('docName').value=docName; renderBase(); refresh(); requestAnimationFrame(fit);
-window.__ed={items:()=>items,exportSVG,openSVG};
+window.__ed={items:()=>items,exportSVG,openSVG,sel:()=>sel};
 })();
 </script>
 </body></html>
