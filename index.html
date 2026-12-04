@@ -184,18 +184,59 @@ const bEl=id=>baseSvg&&baseSvg.querySelector(`[data-eid="${String(id).slice(2)}"
 const ICON_ID=/^(wc|ticket|tvm|elevator|elev|ev|escalator|esc|stairs|stair|exit|train|nursing|info|pharmacy|store|cafe|food|accessible)[-_]?\d*/i;
 function iconTypeOf(el){const id=(el.id||'').toLowerCase(), m=id.match(/^(wc|ticket|tvm|elevator|elev|ev|escalator|esc|stairs|stair|exit|train|nursing|info|pharmacy|store|cafe|food|accessible)/);
   if(m) return ({elev:'elevator',ev:'elevator',esc:'escalator',stair:'stairs'})[m[1]]||m[1];
-  const c=el.querySelector('circle'), cls=(c&&c.getAttribute('class'))||''; return /poi-move/.test(cls)?'stairs':/poi-exit/.test(cls)?'exit':/poi-train/.test(cls)?'train':'wc';}
+  if(el.hasAttribute('data-type')) return el.getAttribute('data-type');
+  const c=el.querySelector('circle,rect'), cls=(c&&c.getAttribute('class'))||'', f=c?fillOf(c):''; if(/poi-exit/.test(cls)||/00944E/i.test(f)) return 'exit'; if(/poi-train/.test(cls)||/0F3A85/i.test(f)) return 'train'; return null;}
 function kindOfBase(el){return el.getAttribute('data-ek');}
 /* mark every editable element once: icons (children of #icons or ids like wc-01), texts, and blocks in #operations / #facilities */
 function tagBase(){if(!baseSvg) return; let n=0; baseSvg.querySelectorAll('[data-eid]').forEach(x=>n=Math.max(n,+x.getAttribute('data-eid')||0));
   const tag=(el,k)=>{if(el.hasAttribute('data-eid')) return; el.setAttribute('data-eid',String(++n)); el.setAttribute('data-ek',k); if(!el.hasAttribute('data-t0')) el.setAttribute('data-t0',el.getAttribute('transform')||'');};
+  wrapFlat(tag);
   const icons=baseSvg.querySelector('#icons');
   if(icons) for(const g of icons.children) if(g.tagName.toLowerCase()==='g') tag(g,'icon');
   baseSvg.querySelectorAll('g[id]').forEach(g=>{if(!g.hasAttribute('data-eid')&&ICON_ID.test(g.id)&&g.querySelector('circle')&&g.closest('#icons,svg')) tag(g,'icon');});
-  baseSvg.querySelectorAll('text').forEach(t=>{if(t.closest('[data-ek="icon"]')) return; tag(t,'text');});
+  baseSvg.querySelectorAll('text').forEach(t=>{if(t.closest('[data-ek="icon"],[data-ek="block"]')) return; tag(t,'text');});
   for(const gid of ['operations','facilities']){const g=baseSvg.querySelector('#'+gid); if(g) for(const b of g.children) if(/^(rect|path|polygon|g)$/i.test(b.tagName)) tag(b,'block');}}
-function pairOf(t){const id=t.id||''; let pid=null; if(/-ko$/.test(id)) pid=id.replace(/-ko$/,'-en'); else if(/-en$/.test(id)) pid=id.replace(/-en$/,'-ko'); return pid?baseSvg.querySelector('#'+CSS.escape(pid)):null;}
-const isEnText=t=>/-en$/.test(t.id||'')||!!t.closest('#labels-en,.en');
+/* Figma's flat export: icon = 24px round rect + white glyph paths right after it; text = one outlined path per label in a text colour; blocks = 4px-radius rects */
+const TXT_FILL=/^#(0F3A85|6B7C8F|526174|98A6B5)$/i, BLK_FILL=/^#(EAF0F4|D6E4FC)$/i;
+const fillOf=el=>(el.getAttribute('fill')||'').trim(), isWhite=f=>/^(white|#fff(fff)?)$/i.test(f), tagN=el=>el.tagName.toLowerCase();
+function wrapFlat(tag){
+  // groups this editor made earlier (saved and reopened)
+  for(const g of [...baseSvg.children]){if(tagN(g)!=='g'||g.id||g.hasAttribute('data-eid')) continue; const ch=[...g.children]; if(ch.length<2) continue; const c0=ch[0], t0=tagN(c0);
+    if((t0==='rect'||t0==='circle')&&ch.slice(1).every(x=>tagN(x)==='path'&&isWhite(fillOf(x)))){const w=+(c0.getAttribute('width')||2*c0.getAttribute('r')||0); if(w&&w<=40){g.setAttribute('data-flat','1'); tag(g,'icon'); continue;}}
+    if(t0==='rect'&&BLK_FILL.test(fillOf(c0))&&ch.length<=3&&ch.slice(1).every(x=>tagN(x)==='text'||(tagN(x)==='path'&&TXT_FILL.test(fillOf(x))))){g.setAttribute('data-flat','1'); ch.slice(1).forEach(x=>{if(tagN(x)==='path') x.setAttribute('data-otext','1');}); tag(g,'block');}}
+  const kids=[...baseSvg.children];
+  for(let i=0;i<kids.length;i++){const el=kids[i]; if(el.hasAttribute('data-eid')) continue; const t=tagN(el);
+    if(t==='rect'||t==='circle'){const w=+(el.getAttribute('width')||2*el.getAttribute('r')||0), h=+(el.getAttribute('height')||2*el.getAttribute('r')||0), rx=+(el.getAttribute('rx')||el.getAttribute('r')||0);
+      if(w&&Math.abs(w-h)<0.5&&w<=40&&rx>=w/2-1){const gl=[]; let j=i+1; while(j<kids.length&&tagN(kids[j])==='path'&&isWhite(fillOf(kids[j]))){gl.push(kids[j]); j++;}
+        if(gl.length){const g=document.createElementNS(SVGNS,'g'); g.setAttribute('data-flat','1'); el.before(g); g.append(el,...gl); tag(g,'icon'); i=j-1; continue;}}}}
+  const texts=[...baseSvg.children].filter(el=>!el.hasAttribute('data-eid')&&tagN(el)==='path'&&TXT_FILL.test(fillOf(el)));
+  for(const el of [...baseSvg.children]){if(el.hasAttribute('data-eid')||tagN(el)!=='rect'||!BLK_FILL.test(fillOf(el))) continue; const rx=+(el.getAttribute('rx')||0); if(rx<3||rx>6) continue;
+    const x=+el.getAttribute('x')||0, y=+el.getAttribute('y')||0, w=+el.getAttribute('width')||0, h=+el.getAttribute('height')||0;
+    if(w<=32&&h<=32){// 매장 chip: the square plus the name drawn over it move together
+      const lab=texts.find(p=>{if(p.isConnected===false||p.parentNode!==baseSvg) return false; const b=p.getBBox(), cx=b.x+b.width/2, cy=b.y+b.height/2; return cx>=x-2&&cx<=x+w+2&&cy>=y-2&&cy<=y+h+2;});
+      if(lab){const g=document.createElementNS(SVGNS,'g'); g.setAttribute('data-flat','1'); el.before(g); g.append(el,lab); lab.setAttribute('data-otext','1'); tag(g,'block'); continue;}}
+    tag(el,'block');}
+  for(const p of texts) if(p.parentNode===baseSvg&&!p.hasAttribute('data-eid')){p.setAttribute('data-otext','1'); tag(p,'otext');}}
+function labelElOf(el){const k=kindOfBase(el); if(k==='text') return koOf(el); if(k==='otext') return el;
+  if(k==='block'&&tagN(el)==='g') return el.querySelector('text:not([id$="-en"]),path[data-otext]');
+  if(el.id) return baseSvg.querySelector('#'+CSS.escape('label-'+el.id+'-ko'))||baseSvg.querySelector('#'+CSS.escape('label-'+el.id));
+  return null;}
+/* an outlined label becomes a real <text> in the same place and colour the first time it is edited */
+function toText(p){const b=p.getBBox(), f=fillOf(p)||'#526174', zone=/98A6B5/i.test(f), chip=!!p.closest('[data-ek="block"]');
+  const t=document.createElementNS(SVGNS,'text'), fs=zone?18:11;
+  t.setAttribute('x',r1(b.x+b.width/2)); t.setAttribute('y',r1(b.y+b.height)); t.setAttribute('text-anchor','middle'); t.setAttribute('font-family','Pretendard'); t.setAttribute('font-size',fs);
+  t.setAttribute('font-weight',(/6B7C8F/i.test(f)||chip)?'500':'700'); t.setAttribute('fill',f); if(zone) t.setAttribute('letter-spacing','0.3em');
+  for(const a of ['data-eid','data-t0','data-dx','data-dy','transform']) if(p.hasAttribute(a)) t.setAttribute(a,p.getAttribute(a));
+  if(p.hasAttribute('data-ek')) t.setAttribute('data-ek','text');
+  p.replaceWith(t); return t;}
+/* an English twin: same place, hidden, id …-en next to …-ko */
+function makeTwin(t){if(!t.id) t.id='label-'+(t.getAttribute('data-eid')||Math.random().toString(36).slice(2,7))+'-ko';
+  const c=t.cloneNode(true); for(const a of ['data-eid','data-ek']) c.removeAttribute(a); c.id=/-ko$/.test(t.id)?t.id.replace(/-ko$/,'-en'):t.id+'-en'; c.setAttribute('class',((t.getAttribute('class')||'')+' en').trim()); c.setAttribute('display','none');
+  t.after(c); return c;}
+function pairOf(t){const id=t.id||''; if(!id) return null; const q=x=>baseSvg.querySelector('#'+CSS.escape(x));
+  if(/-ko$/.test(id)) return q(id.replace(/-ko$/,'-en')); if(/-en$/.test(id)) return q(id.replace(/-en$/,'-ko'))||q(id.replace(/-en$/,'')); return q(id+'-en');}
+function _unusedPairOf(t){const id=t.id||''; let pid=null; if(/-ko$/.test(id)) pid=id.replace(/-ko$/,'-en'); else if(/-en$/.test(id)) pid=id.replace(/-en$/,'-ko'); return pid?baseSvg.querySelector('#'+CSS.escape(pid)):null;}
+const isEnText=t=>/-en$/.test(t.id||'')||!!t.closest('#labels-en,.en')||(t.getAttribute('class')||'').split(/\s+/).includes('en');
 function koOf(t){return isEnText(t)?(pairOf(t)||t):t;}
 function getText(t){if(!t) return ''; const sp=t.querySelectorAll('tspan'); return sp.length?[...sp].map(s=>s.textContent).join('\n'):t.textContent;}
 function setText(t,v){const sp=[...t.querySelectorAll('tspan')]; const lines=String(v).split('\n');
@@ -207,14 +248,15 @@ function setOffset(el,dx,dy){if(!el) return; dx=r1(dx); dy=r1(dy); el.setAttribu
 /* things that travel with a base element: an icon's label (label-<id>-ko/en), a text's English twin */
 function companions(el){const out=[]; const k=kindOfBase(el);
   if(k==='text'){const p=pairOf(el); if(p) out.push(p);}
+  if(k==='block'&&!el.id&&tagN(el)==='rect'){const B=screenBox(el); baseSvg.querySelectorAll('[data-ek="text"],[data-ek="otext"]').forEach(t=>{if(isEnText(t)) return; const b=screenBox(t), cx=b.x+b.w/2, cy=b.y+b.h/2; if(b.w&&cx>B.x&&cx<B.x+B.w&&cy>B.y&&cy<B.y+B.h){out.push(t); const p=tagN(t)==='text'&&pairOf(t); if(p) out.push(p);}});}
   if((k==='icon'||k==='block')&&el.id){for(const s of ['-ko','-en','']){const l=baseSvg.querySelector('#'+CSS.escape('label-'+el.id+s)); if(l) out.push(l);}}
   return out;}
 function moveBase(el,dx,dy){const o=offsetOf(el); setOffset(el,o.dx+dx,o.dy+dy); for(const c of companions(el)){if(!c.hasAttribute('data-t0')) c.setAttribute('data-t0',c.getAttribute('transform')||''); const q=offsetOf(c); setOffset(c,q.dx+dx,q.dy+dy);}}
 function syncBase(){if(!baseSvg) return; const xs=new XMLSerializer(); base.inner=[...baseSvg.childNodes].map(n=>n.nodeType===1?xs.serializeToString(n).replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,''):n.nodeType===3?esc(n.textContent):'').join('');}
-function baseName(el){const k=kindOfBase(el); if(k==='text') return getText(koOf(el)).replace(/\n/g,' ')||el.id||'글자';
+function baseName(el){const k=kindOfBase(el); if(k==='otext') return '글자 (외곽선)'; if(k==='block'&&tagN(el)==='g'){const l=labelElOf(el); return l&&tagN(l)==='text'?getText(l):'매장 (외곽선 글자)';} if(k==='text') return getText(koOf(el)).replace(/\n/g,' ')||el.id||'글자';
   if(k==='icon'){const lab=el.id&&baseSvg.querySelector('#'+CSS.escape('label-'+el.id+'-ko')); return (lab&&getText(lab))||ICONS[iconTypeOf(el)]?.n||el.id||'아이콘';}
   return el.getAttribute('data-name')||el.id||'블록';}
-function baseKind(el){const k=kindOfBase(el); return k==='icon'?(ICONS[iconTypeOf(el)]?.n||'아이콘'):k==='text'?'글자':'블록';}
+function baseKind(el){const k=kindOfBase(el); if(k==='icon'){const t=iconTypeOf(el); return t?ICONS[t].n:'아이콘';} if(k==='text'||k==='otext') return '글자'; if(k==='block') return tagN(el)==='g'?'매장':'블록'; return '요소';}
 function baseList(){if(!baseSvg) return []; return [...baseSvg.querySelectorAll('[data-eid]')].filter(el=>!(kindOfBase(el)==='text'&&isEnText(el)&&pairOf(el)));}
 
 /* ---------- render ---------- */
@@ -259,24 +301,26 @@ function renderInsp(){const el=$('insp'), ids=[...sel].filter(id=>isBase(id)?bEl
   bind('iX',t=>{e.x=+t.value||0;}); bind('iY',t=>{e.y=+t.value||0;}); bind('iW',t=>{e.w=Math.max(8,+t.value||8);}); bind('iH',t=>{e.h=Math.max(8,+t.value||8);}); bind('iFs',t=>{e.fs=Math.max(6,+t.value||18);});
   $('iDup').onclick=dup; $('iDel').onclick=del;}
 function renderInspBase(el){const k=kindOfBase(el), ins=$('insp'); let h=`<h3>${esc(baseKind(el))}</h3>`; const o=offsetOf(el);
-  let ko=null, en=null, lab=null;
-  if(k==='text'){ko=koOf(el); en=pairOf(ko)||(isEnText(el)?el:null); if(en===ko) en=null;}
-  if(k==='icon'&&el.id){ko=baseSvg.querySelector('#'+CSS.escape('label-'+el.id+'-ko'))||baseSvg.querySelector('#'+CSS.escape('label-'+el.id)); en=baseSvg.querySelector('#'+CSS.escape('label-'+el.id+'-en')); lab=ko;}
-  if(k==='text'||lab){h+=`<label class="f">${k==='icon'?'라벨':'글자'}<textarea id="iT">${esc(getText(ko))}</textarea></label>`;
-    if(en) h+=`<label class="f">영어<textarea id="iEn">${esc(getText(en))}</textarea></label>`;}
-  if(k==='icon') h+=`<label class="f">아이콘<select id="iType">${opt(Object.fromEntries(Object.entries(ICONS).map(([t,I])=>[t,I.n])),iconTypeOf(el))}</select></label>`;
+  let ko=labelElOf(el), en=ko&&tagN(ko)==='text'?pairOf(ko):null; if(en===ko) en=null;
+  const outlined=()=>ko&&tagN(ko)==='path';
+  if(ko){h+=`<label class="f">${k==='icon'?'라벨':'글자'}<textarea id="iT" placeholder="${outlined()?'새 글자 입력':''}">${outlined()?'':esc(getText(ko))}</textarea></label>`;
+    h+=`<label class="f">영어<textarea id="iEn"${outlined()?' disabled':''}>${en?esc(getText(en)):''}</textarea></label>`;}
+  if(k==='icon'){const t=iconTypeOf(el); h+=`<label class="f">아이콘<select id="iType">${t?'':'<option value="" selected>지금 모양</option>'}${opt(Object.fromEntries(Object.entries(ICONS).map(([q,I])=>[q,I.n])),t||'')}</select></label>`;}
   h+=`<div class="grid2"><label class="f">가로 이동<input type="number" id="iDx" value="${o.dx}"></label><label class="f">세로 이동<input type="number" id="iDy" value="${o.dy}"></label></div>`;
   h+=`<div class="row"><button class="btn danger" id="iDel">삭제</button></div>`;
   ins.innerHTML=h;
   let cp=false; const ck=()=>{if(!cp){checkpoint(); cp=true;}};
   const done=()=>{syncBase(); renderSel(); renderList(); save();};
-  if($('iT')) $('iT').oninput=ev=>{ck(); setText(ko,ev.target.value); done();};
-  if($('iEn')) $('iEn').oninput=ev=>{ck(); setText(en,ev.target.value); done();};
-  if($('iType')) $('iType').onchange=ev=>{ck(); setIconType(el,ev.target.value); done();};
+  if($('iT')) $('iT').oninput=ev=>{ck(); if(outlined()){const was=ko; ko=toText(ko); if(was===el) el=ko; $('iEn').disabled=false;} setText(ko,ev.target.value); done();};
+  if($('iEn')) $('iEn').oninput=ev=>{if(outlined()) return; ck(); if(!en) en=makeTwin(ko); setText(en,ev.target.value); tagBase(); done();};
+  if($('iType')) $('iType').onchange=ev=>{if(!ev.target.value) return; ck(); setIconType(el,ev.target.value); done(); renderInsp();};
   const mv=()=>{ck(); const nx=+$('iDx').value||0, ny=+$('iDy').value||0, c=offsetOf(el); moveBase(el,nx-c.dx,ny-c.dy); done();};
   $('iDx').oninput=mv; $('iDy').oninput=mv; $('iDel').onclick=del;}
-function setIconType(el,t){const I=ICONS[t]; if(!I) return; const p=el.querySelector('path'), c=el.querySelector('circle');
-  if(p){p.setAttribute('d',I.d); if(I.eo){p.setAttribute('fill-rule','evenodd'); p.setAttribute('clip-rule','evenodd');} else {p.removeAttribute('fill-rule'); p.removeAttribute('clip-rule');} if(I.t) p.setAttribute('transform',I.t); else if(!/translate|scale/.test(p.getAttribute('transform')||'')||p.getAttribute('transform')==='translate(5.14 5.14) scale(0.571)') p.removeAttribute('transform');}
+function setIconType(el,t){const I=ICONS[t]; if(!I) return; const ps=[...el.querySelectorAll('path')], p=ps[0], c=el.querySelector('circle,rect'); ps.slice(1).forEach(q=>q.remove());
+  el.setAttribute('data-type',t);
+  if(p){p.setAttribute('d',I.d); if(I.eo){p.setAttribute('fill-rule','evenodd'); p.setAttribute('clip-rule','evenodd');} else {p.removeAttribute('fill-rule'); p.removeAttribute('clip-rule');}
+    let pre=''; if(el.hasAttribute('data-flat')&&c){const isC=tagN(c)==='circle', r=+(c.getAttribute('r')||0), x=isC?+c.getAttribute('cx')-r:+(c.getAttribute('x')||0), y=isC?+c.getAttribute('cy')-r:+(c.getAttribute('y')||0), sz=isC?2*r:+(c.getAttribute('width')||24); pre=`translate(${r1(x)} ${r1(y)})${sz!==24?` scale(${r1(sz/24*1000)/1000})`:''}`;}
+    const tr=(pre+(I.t?' '+I.t:'')).trim(); if(tr) p.setAttribute('transform',tr); else p.removeAttribute('transform');}
   if(c){const cls=t==='train'?'poi-train':t==='exit'?'poi-exit':['elevator','escalator','stairs'].includes(t)?'poi-move':'poi-fac'; if(c.hasAttribute('class')) c.setAttribute('class',cls); if(c.hasAttribute('fill')||!c.hasAttribute('class')) c.setAttribute('fill',I.c);}}
 function syncPos(){const l=[...sel]; if(l.length!==1) return; const id=l[0]; const s=(i,v)=>{const n=$(i); if(n&&document.activeElement!==n) n.value=r1(v);};
   if(isBase(id)){const o=offsetOf(bEl(id)); s('iDx',o.dx); s('iDy',o.dy); return;}
@@ -313,10 +357,13 @@ $('list').onclick=ev=>{const li=ev.target.closest('[data-id]'); if(!li) return; 
 function mp(ev){const pt=cv.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; return pt.matrixTransform(cv.getScreenCTM().inverse());}
 /* base offsets are in the map's own units; the nested svg shares the canvas coordinates, so canvas deltas apply directly */
 let drag=null;
-function hitId(t){const g=t.closest('.it'); if(g) return g.dataset.id; const b=t.closest('[data-eid]'); if(b&&baseSvg&&baseSvg.contains(b)){let el=b; if(kindOfBase(el)==='text'&&isEnText(el)&&pairOf(el)) el=pairOf(el); return 'b:'+el.getAttribute('data-eid');} return null;}
+function hitId(t,ev){const g=t.closest('.it'); if(g) return g.dataset.id; const b0=t.closest('[data-eid]');
+  // glyph outlines have gaps: a click anywhere in a label's box picks the label, unless an icon is right under the pointer
+  if(baseSvg&&!(b0&&kindOfBase(b0)==='icon')){const p=mp(ev); for(const el of baseSvg.querySelectorAll('[data-ek="text"],[data-ek="otext"]')){if(isEnText(el)&&pairOf(el)) continue; const r=screenBox(el); if(r.w&&p.x>=r.x-2&&p.x<=r.x+r.w+2&&p.y>=r.y-2&&p.y<=r.y+r.h+2) return 'b:'+el.getAttribute('data-eid');}}
+  const b=b0; if(b&&baseSvg&&baseSvg.contains(b)){let el=b; if(kindOfBase(el)==='text'&&isEnText(el)&&pairOf(el)) el=pairOf(el); return 'b:'+el.getAttribute('data-eid');} return null;}
 cv.addEventListener('pointerdown',ev=>{if(ev.button!==0&&ev.button!==1) return; const p=mp(ev); cv.setPointerCapture(ev.pointerId);
   const h=ev.target.closest('[data-h]'); if(h){const e=byId([...sel][0]); drag={k:'resize',e,p,o:{w:e.w,h:e.h},pre:snap()}; return;}
-  const id=ev.button===0?hitId(ev.target):null;
+  const id=ev.button===0?hitId(ev.target,ev):null;
   if(id){if(ev.shiftKey){sel.has(id)?sel.delete(id):sel.add(id);} else if(!sel.has(id)) sel=new Set([id]);
     renderSel(); renderList(); renderInsp(); drag={k:'move',p,last:p,start:[...sel].filter(i=>!isBase(i)).map(i=>{const e=byId(i); return [e,e.x,e.y];}),bases:[...sel].filter(isBase).map(bEl).filter(Boolean),pre:snap(),moved:false}; return;}
   drag={k:'pan',sx:ev.clientX,sy:ev.clientY,vx:vb.x,vy:vb.y,moved:false}; cv.classList.add('panning');});
@@ -366,7 +413,7 @@ stage.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
 stage.addEventListener('drop',e=>{e.preventDefault(); $('drop').classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) f.text().then(t=>openSVG(t,f.name));});
 
 /* ---------- export: the map with its edits (editor marks removed) + one added group; English kept as a hidden twin, like the skill's labels-en ---------- */
-function cleanInner(){return base.inner.replace(/ data-(eid|ek|t0|dx|dy)="[^"]*"/g,'');}
+function cleanInner(){return base.inner.replace(/ data-(eid|ek|t0|dx|dy|flat|otext|type)="[^"]*"/g,'');}
 function exportSVG(){if(!base) return '';
   const L={stores:[],facilities:[],icons:[],'labels-ko':[],'labels-en':[]}, cnt={}; const nid=b=>{cnt[b]=(cnt[b]||0)+1; return 'add-'+b+'-'+String(cnt[b]).padStart(2,'0');};
   for(const e of items){const shape=shapeSVG(e), b=e.k==='icon'?e.type:e.k==='block'?(e.v==='storeGray'?'store':e.v):e.k==='text'?'area':'you-are-here', id=nid(b), nm=esc(NAME(e));
