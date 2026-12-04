@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실내지도 시설 편집기</title>
+<style>
+:root{--bg:#E9EEF2;--panel:#fff;--panel-2:#F5F7F8;--line:#D9E1E8;--fg:#172435;--muted:#6B7C8F;--accent:#1B69F1;--accent-soft:#F0F6FF;--danger:#E41C34;--stage:#DDE4EA;
+  --font:"Pretendard","Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:15px;margin-right:6px}
+#docName{border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 8px;width:200px}
+#docName:hover,#docName:focus{border-color:var(--line);background:var(--panel-2)}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--panel-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger)}
+.btn[disabled]{opacity:.45;cursor:default}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:6px 12px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.work{display:grid;grid-template-columns:232px minmax(0,1fr) 272px;min-height:0}
+aside{background:var(--panel);overflow:auto;min-height:0}
+aside.left{border-right:1px solid var(--line)} aside.right{border-left:1px solid var(--line)}
+.sec{padding:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.sec h3{margin:0;font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ib{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 0 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--muted)}
+.ib:hover{border-color:var(--accent);color:var(--fg)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.tile:hover{border-color:var(--accent);color:var(--fg)}
+.list{display:flex;flex-direction:column;gap:1px}
+.li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px;min-width:0}
+.li:hover{background:var(--panel-2)} .li.sel{background:var(--accent-soft);color:var(--accent)}
+.li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{color:var(--muted);margin-left:auto;flex:none}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:5px 7px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:48px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.stage{position:relative;background:var(--stage);min-width:0;min-height:0;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv.panning{cursor:grabbing}
+.it{cursor:move}
+.drop{position:absolute;inset:24px;border:2px dashed #AFBCCA;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);background:rgba(245,247,248,.6)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.float{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 4px 16px rgba(10,20,35,.1)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#172435;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;z-index:30}
+@media (max-width:960px){body{overflow:auto}.app{height:auto}.work{grid-template-columns:1fr}.stage{height:62vh}}
+</style></head><body>
+<div class="app">
+  <header>
+    <b>실내지도 시설 편집기</b>
+    <input id="docName" type="text" aria-label="지도 이름" value="">
+    <label class="btn primary" for="fOpen">SVG 지도 열기</label>
+    <input type="file" id="fOpen" accept=".svg,image/svg+xml" hidden>
+    <div class="sp"></div>
+    <button class="btn" id="bUndo" aria-label="실행 취소">↶</button>
+    <button class="btn" id="bRedo" aria-label="다시 실행">↷</button>
+    <div class="seg" id="langSeg"><button data-l="ko" class="on">한국어</button><button data-l="en">English</button></div>
+    <button class="btn" id="bSvg">SVG 저장</button>
+    <button class="btn" id="bCopy">SVG 복사</button>
+  </header>
+  <div class="work">
+    <aside class="left">
+      <div class="sec"><h3>매장·시설</h3><div class="tiles" id="palBlocks"></div></div>
+      <div class="sec"><h3>아이콘</h3><div class="icons" id="palIcons"></div></div>
+      <div class="sec"><h3>추가한 요소</h3><div class="list" id="list"></div></div>
+    </aside>
+    <section class="stage" id="stage">
+      <svg id="cv" xmlns="http://www.w3.org/2000/svg" aria-label="지도 편집 화면">
+        <g id="baseG"></g><g id="itemsG"></g><g id="selG"></g>
+      </svg>
+      <div class="drop" id="drop">
+        <b style="color:var(--fg);font-size:15px">SVG 지도를 끌어 놓거나 여세요</b>
+        <label class="btn primary" for="fOpen">SVG 지도 열기</label>
+      </div>
+      <div class="float"><button class="btn" id="zOut" aria-label="축소">−</button><button class="btn" id="zFit">전체 보기</button><button class="btn" id="zIn" aria-label="확대">+</button></div>
+    </section>
+    <aside class="right"><div class="sec" id="insp"></div></aside>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+"use strict";
+/* Figma legend (Map Components · 실내지도): colours, icons, label styles */
+const C={n50:'#F5F7F8',n100:'#EAF0F4',n200:'#D9E1E8',n400:'#98A6B5',n500:'#6B7C8F',n600:'#526174',b100:'#D6E4FC',b400:'#4D8AF4',b500:'#1B69F1',b800:'#0F3A85',g600:'#00944E',red:'#E41C34'};
+const FONT="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+const ICONS={
+ wc:{n:'화장실',en:'Restroom',c:C.b400,d:'M8.28585 17.7142V13.4285H7.42871V10.2856C7.42871 9.65707 7.943 9.14279 8.57157 9.14279H10.2859C10.9144 9.14279 11.4287 9.65707 11.4287 10.2856V13.4285H10.5716V17.7142H8.28585ZM15.4287 17.7142V14.2856H17.143L15.6916 9.92564C15.5316 9.45707 15.0973 9.14279 14.6059 9.14279H14.5373C14.0459 9.14279 13.6059 9.45707 13.4516 9.92564L12.0001 14.2856H13.7144V17.7142H15.4287ZM9.42871 8.57136C10.063 8.57136 10.5716 8.06279 10.5716 7.4285C10.5716 6.79422 10.063 6.28564 9.42871 6.28564C8.79443 6.28564 8.28585 6.79422 8.28585 7.4285C8.28585 8.06279 8.79443 8.57136 9.42871 8.57136ZM14.5716 8.57136C15.2059 8.57136 15.7144 8.06279 15.7144 7.4285C15.7144 6.79422 15.2059 6.28564 14.5716 6.28564C13.9373 6.28564 13.4287 6.79422 13.4287 7.4285C13.4287 8.06279 13.9373 8.57136 14.5716 8.57136Z'},
+ nursing:{n:'수유실',en:'Nursing Room',c:C.b400,d:'M12.5709 6.28564V10.8571H17.1423C17.1423 8.33136 15.0966 6.28564 12.5709 6.28564ZM16.1823 14.2228C16.7823 13.4514 17.1423 12.4799 17.1423 11.4285H8.8223L8.27944 10.2856H6.28516V11.4285H7.55373C7.55373 11.4285 8.63373 13.7542 8.76516 13.9542C8.13658 14.2914 7.71373 14.9542 7.71373 15.7142C7.71373 16.8171 8.61087 17.7142 9.71373 17.7142C10.7194 17.7142 11.5537 16.9714 11.6909 15.9999H12.8794C13.0166 16.9714 13.8509 17.7142 14.8566 17.7142C15.9594 17.7142 16.8566 16.8171 16.8566 15.7142C16.8566 15.1199 16.5937 14.5885 16.1823 14.2228ZM9.71373 16.5714C9.23944 16.5714 8.85659 16.1885 8.85659 15.7142C8.85659 15.2399 9.23944 14.8571 9.71373 14.8571C10.188 14.8571 10.5709 15.2399 10.5709 15.7142C10.5709 16.1885 10.188 16.5714 9.71373 16.5714ZM14.8566 16.5714C14.3823 16.5714 13.9994 16.1885 13.9994 15.7142C13.9994 15.2399 14.3823 14.8571 14.8566 14.8571C15.3309 14.8571 15.7137 15.2399 15.7137 15.7142C15.7137 16.1885 15.3309 16.5714 14.8566 16.5714Z'},
+ info:{n:'안내',en:'Information',c:C.b400,d:'M11.9994 6.28564C8.84516 6.28564 6.28516 8.84564 6.28516 11.9999C6.28516 15.1542 8.84516 17.7142 11.9994 17.7142C15.1537 17.7142 17.7137 15.1542 17.7137 11.9999C17.7137 8.84564 15.1537 6.28564 11.9994 6.28564ZM12.5709 14.8571H11.428V11.4285H12.5709V14.8571ZM12.5709 10.2856H11.428V9.14279H12.5709V10.2856Z'},
+ pharmacy:{n:'약국',en:'Pharmacy',c:C.b400,d:'M17.1422 8.00007H15.6336L16.285 6.20578L14.9422 5.71436L14.1079 8.00007H6.85645V9.14293L7.9993 12.5715L6.85645 16.0001V17.1429H17.1422V16.0001L15.9993 12.5715L17.1422 9.14293V8.00007ZM14.285 13.1429H12.5707V14.8572H11.4279V13.1429H9.71359V12.0001H11.4279V10.2858H12.5707V12.0001H14.285V13.1429Z'},
+ elevator:{n:'엘리베이터',en:'Elevator',c:C.n400,eo:1,d:'M7.59146 6.12231H16.4078C16.7975 6.12231 17.1712 6.27712 17.4468 6.55269C17.7224 6.82825 17.8772 7.202 17.8772 7.5917V16.408C17.8772 16.7977 17.7224 17.1715 17.4468 17.447C17.1712 17.7226 16.7975 17.8774 16.4078 17.8774H7.59146C7.20175 17.8774 6.82801 17.7226 6.55244 17.447C6.27688 17.1715 6.12207 16.7977 6.12207 16.408V7.5917C6.12207 7.202 6.27688 6.82825 6.55244 6.55269C6.82801 6.27712 7.20175 6.12231 7.59146 6.12231ZM7.68942 7.68966V16.3101H16.3098V7.68966H7.68942ZM9.6486 11.3142L11.9996 8.66925L14.3506 11.3142H9.6486ZM9.6486 12.6856H14.3506L11.9996 15.3305L9.6486 12.6856Z'},
+ escalator:{n:'에스컬레이터',en:'Escalator',c:C.n400,d:'M15.9993 6.85718H7.9993C7.37073 6.85718 6.85645 7.37146 6.85645 8.00003V16C6.85645 16.6286 7.37073 17.1429 7.9993 17.1429H15.9993C16.6279 17.1429 17.1422 16.6286 17.1422 16V8.00003C17.1422 7.37146 16.6279 6.85718 15.9993 6.85718ZM14.8564 10.2857H13.885L11.0279 15.4286H9.14216C8.66787 15.4286 8.28502 15.0457 8.28502 14.5715C8.28502 14.0972 8.66787 13.7143 9.14216 13.7143H10.1136L12.9707 8.57146H14.8564C15.3307 8.57146 15.7136 8.95432 15.7136 9.42861C15.7136 9.90289 15.3307 10.2857 14.8564 10.2857Z'},
+ stairs:{n:'계단',en:'Stairs',c:C.n400,d:'M6.85645 17.1429V14.8571H9.14216V12.5714H11.4279V10.2857H13.7136V8H17.1422V10.2857H15.4279V12.5714H13.1422V14.8571H10.8564V17.1429H6.85645Z'},
+ store:{n:'편의점',en:'Convenience Store',c:C.b400,d:'M16.5707 7.42847H7.42787V8.57132H16.5707V7.42847ZM17.1422 13.1428V11.9999L16.5707 9.14275H7.42787L6.85645 11.9999V13.1428H7.42787V16.5713H13.1422V13.1428H15.4279V16.5713H16.5707V13.1428H17.1422ZM11.9993 15.4285H8.57073V13.1428H11.9993V15.4285Z'},
+ cafe:{n:'카페',en:'Café',c:C.b400,d:'M16.5716 6.85718H7.42871V12.5715C7.42871 13.8343 8.45157 14.8572 9.71443 14.8572H13.143C14.4059 14.8572 15.4287 13.8343 15.4287 12.5715V10.8572H16.5716C17.2059 10.8572 17.7144 10.3486 17.7144 9.71432V8.00003C17.7144 7.36575 17.2059 6.85718 16.5716 6.85718ZM16.5716 9.71432H15.4287V8.00003H16.5716V9.71432ZM7.42871 16H16.5716V17.1429H7.42871V16Z'},
+ food:{n:'식당',en:'Restaurant',c:C.b400,d:'M11.4279 10.2856H10.285V6.28564H9.14216V10.2856H7.9993V6.28564H6.85645V10.2856C6.85645 11.4971 7.80502 12.4799 8.9993 12.5542V17.7142H10.4279V12.5542C11.6222 12.4799 12.5707 11.4971 12.5707 10.2856V6.28564H11.4279V10.2856ZM14.285 8.57136V13.1428H15.7136V17.7142H17.1422V6.28564C15.565 6.28564 14.285 7.56564 14.285 8.57136Z'},
+ train:{n:'타는 곳',en:'Platform',c:C.b800,d:'M12.0001 6.28564C9.71443 6.28564 7.42871 6.57136 7.42871 8.57136V13.9999C7.42871 15.1028 8.32585 15.9999 9.42871 15.9999L8.57157 16.8571V17.1428H9.84585L10.9887 15.9999H13.143L14.2859 17.1428H15.4287V16.8571L14.5716 15.9999C15.6744 15.9999 16.5716 15.1028 16.5716 13.9999V8.57136C16.5716 6.57136 14.5259 6.28564 12.0001 6.28564ZM9.42871 14.8571C8.95443 14.8571 8.57157 14.4742 8.57157 13.9999C8.57157 13.5256 8.95443 13.1428 9.42871 13.1428C9.903 13.1428 10.2859 13.5256 10.2859 13.9999C10.2859 14.4742 9.903 14.8571 9.42871 14.8571ZM11.4287 10.8571H8.57157V8.57136H11.4287V10.8571ZM12.5716 10.8571V8.57136H15.4287V10.8571H12.5716ZM14.5716 14.8571C14.0973 14.8571 13.7144 14.4742 13.7144 13.9999C13.7144 13.5256 14.0973 13.1428 14.5716 13.1428C15.0459 13.1428 15.4287 13.5256 15.4287 13.9999C15.4287 14.4742 15.0459 14.8571 14.5716 14.8571Z'},
+ exit:{n:'출입구',en:'Exit',c:C.g600,d:'M14.8566 9.14289L14.0509 9.94861L15.5252 11.4286H9.71373V12.5715H15.5252L14.0509 14.0457L14.8566 14.8572L17.7137 12L14.8566 9.14289ZM7.42801 8.00003H11.9994V6.85718H7.42801C6.79944 6.85718 6.28516 7.37146 6.28516 8.00003V16C6.28516 16.6286 6.79944 17.1429 7.42801 17.1429H11.9994V16H7.42801V8.00003Z'},
+ accessible:{n:'장애인',en:'Accessible',c:C.b400,d:'M11.9993 8.57136C12.6305 8.57136 13.1422 8.05968 13.1422 7.4285C13.1422 6.79732 12.6305 6.28564 11.9993 6.28564C11.3681 6.28564 10.8564 6.79732 10.8564 7.4285C10.8564 8.05968 11.3681 8.57136 11.9993 8.57136ZM16 12.5715V11.4287C15.12 11.4401 14.2343 11.0001 13.6743 10.383L12.9371 9.56581C12.84 9.45724 12.72 9.37152 12.5886 9.30867C12.5829 9.30867 12.5829 9.30295 12.5771 9.30295H12.5714C12.3714 9.18867 12.1429 9.13152 11.8914 9.15438C11.2914 9.20581 10.8571 9.73724 10.8571 10.3372V13.7144C10.8571 14.343 11.3714 14.8572 12 14.8572H14.8571V17.7144H16V14.5715C16 13.943 15.4857 13.4287 14.8571 13.4287H13.1429V11.4572C13.88 12.0687 15 12.5658 16 12.5715ZM12.4743 15.4287C12.24 16.0915 11.6057 16.5715 10.8571 16.5715C9.90857 16.5715 9.14286 15.8058 9.14286 14.8572C9.14286 14.1087 9.62286 13.4801 10.2857 13.2401V12.0572C8.98286 12.3201 8 13.4744 8 14.8572C8 16.4344 9.28 17.7144 10.8571 17.7144C12.24 17.7144 13.3943 16.7315 13.6571 15.4287H12.4743Z'},
+ ticket:{n:'매표소',en:'Ticket Office',c:C.b400,eo:1,d:'M6.12207 8.08154H17.8772V10.4326C17.4615 10.4326 17.0628 10.5977 16.7689 10.8916C16.475 11.1856 16.3098 11.5842 16.3098 11.9999C16.3098 12.4156 16.475 12.8143 16.7689 13.1082C17.0628 13.4021 17.4615 13.5673 17.8772 13.5673V15.9183H6.12207V13.5673C6.53776 13.5673 6.93642 13.4021 7.23035 13.1082C7.52429 12.8143 7.68942 12.4156 7.68942 11.9999C7.68942 11.5842 7.52429 11.1856 7.23035 10.8916C6.93642 10.5977 6.53776 10.4326 6.12207 10.4326V8.08154ZM13.567 9.25705H14.3506V10.4326H13.567V9.25705ZM13.567 11.4122H14.3506V12.5877H13.567V11.4122ZM13.567 13.5673H14.3506V14.7428H13.567V13.5673Z'}
+};
+const BLOCKS={
+ store:{n:'매장 (파랑)',fill:C.b100,ink:C.b800},
+ storeGray:{n:'매장 (회색)',fill:C.n100,ink:C.b800},
+ facility:{n:'시설 블록',fill:C.b100,ink:C.b800},
+ room:{n:'운영시설 블록',fill:C.n100,ink:C.n500}
+};
+const EN={'화장실':'Restroom','매표소':'Ticket Office','타는 곳':'Platform','출입구':'Exit','엘리베이터':'Elevator','에스컬레이터':'Escalator','계단':'Stairs','운영시설':'Staff Only','역무실':'Station Office','편의점':'Convenience Store','카페':'Café','약국':'Pharmacy','수유실':'Nursing Room','안내':'Information','현재 위치':'You are here'};
+
+/* ---------- state ---------- */
+const KEY='svg-facility-editor.v1';
+let base=null;     // {inner, vb:[x,y,w,h], attrs}
+let items=[];      // added elements
+let sel=new Set(), hist=[], fut=[], lang='ko', vb={x:0,y:0,w:1000,h:600}, docName='';
+const $=id=>document.getElementById(id), cv=$('cv');
+let nid=1; const uid=()=>'n'+Date.now().toString(36)+(nid++);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=v=>Math.round(v*10)/10;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({base,items,docName}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.base){base=d.base; items=d.items||[]; docName=d.docName||'';}}catch(e){}}
+function checkpoint(){hist.push(JSON.stringify(items)); if(hist.length>100) hist.shift(); fut=[]; updUndo();}
+function undo(){if(!hist.length) return; fut.push(JSON.stringify(items)); items=JSON.parse(hist.pop()); prune(); refresh();}
+function redo(){if(!fut.length) return; hist.push(JSON.stringify(items)); items=JSON.parse(fut.pop()); prune(); refresh();}
+function updUndo(){$('bUndo').disabled=!hist.length; $('bRedo').disabled=!fut.length;}
+function prune(){for(const id of [...sel]) if(!items.find(e=>e.id===id)) sel.delete(id);}
+const byId=id=>items.find(e=>e.id===id);
+
+/* ---------- text ---------- */
+const txt=e=>lang==='en'?((e.en&&String(e.en).trim())?e.en:(EN[(e.text||'').trim()]||e.text||'')):(e.text||'');
+function tsp(lines,x,cy,fs,lh){const y0=cy-(lines.length-1)*lh/2+fs*0.35; return lines.map((l,i)=>`<tspan x="${r1(x)}" y="${r1(y0+i*lh)}">${esc(l)}</tspan>`).join('');}
+const tw=(s,fs)=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>0x2E80?fs:/[A-Z]/.test(c)?fs*.66:/[ilj.,'·]/.test(c)?fs*.3:fs*.56),0);
+
+/* ---------- drawing (same markup for screen and export) ---------- */
+function iconSVG(type,x,y,s){const I=ICONS[type]||ICONS.info, k=s/24;
+  return `<circle class="ico-bg" cx="${r1(x+s/2)}" cy="${r1(y+s/2)}" r="${r1(s/2)}" fill="${I.c}"/><path class="ico-glyph" transform="translate(${r1(x)} ${r1(y)})${k!==1?` scale(${k})`:''}" d="${I.d}" fill="#FFFFFF"${I.eo?' fill-rule="evenodd"':''}/>`;}
+function itemSVG(e){
+  if(e.k==='icon'){const s=e.s||24, t=txt(e), cx=e.x+s/2, cy=e.y+s/2; let out={shape:iconSVG(e.type,e.x,e.y,s),label:''};
+    if(t&&e.lp!=='none'){const col=e.type==='train'?C.b800:C.n600, ls=t.split('\n'), fs=11, lh=14;
+      const a=e.lp==='below'?'middle':e.lp==='left'?'end':'start', x=e.lp==='below'?cx:e.lp==='left'?e.x-4:e.x+s+4, y=e.lp==='below'?e.y+s+6+ls.length*lh/2:cy;
+      out.label=`<text font-family="${FONT}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="${a}">${tsp(ls,x,y,fs,lh)}</text>`;}
+    return out;}
+  if(e.k==='block'){const B=BLOCKS[e.v]||BLOCKS.store, t=txt(e), ls=t?t.split('\n'):[];
+    if(e.v==='store'||e.v==='storeGray'){// Figma 매장 chip: 24×24 rounded square behind a centred name
+      const sq=e.sq||24, cx=e.x, cy=e.y;
+      return {shape:`<rect x="${r1(cx-sq/2)}" y="${r1(cy-sq/2)}" width="${sq}" height="${sq}" rx="4" fill="${B.fill}"/>`,
+        label:t?`<text font-family="${FONT}" font-size="11" font-weight="500" fill="${B.ink}" text-anchor="middle">${tsp(ls,cx,cy,11,13)}</text>`:''};}
+    return {shape:`<rect x="${r1(e.x)}" y="${r1(e.y)}" width="${r1(e.w)}" height="${r1(e.h)}" rx="4" fill="${B.fill}"/>`,
+      label:t?`<text font-family="${FONT}" font-size="11" font-weight="500" fill="${B.ink}" text-anchor="middle">${tsp(ls,e.x+e.w/2,e.y+e.h/2,11,13)}</text>`:''};}
+  if(e.k==='text'){const ls=txt(e).split('\n'), fs=e.fs||18, col=e.c||C.n400;
+    return {shape:'',label:`<text font-family="${FONT}" font-size="${fs}" font-weight="700" fill="${col}" text-anchor="middle"${e.ls?` letter-spacing="${e.ls}"`:''}>${tsp(ls,e.x,e.y,fs,fs*1.3)}</text>`};}
+  if(e.k==='you'){const cx=e.x,cy=e.y; return {shape:`<circle cx="${cx}" cy="${cy}" r="22" fill="${C.b500}" fill-opacity="0.35"/><circle cx="${cx}" cy="${cy}" r="11" fill="#FFFFFF"/><circle cx="${cx}" cy="${cy}" r="7" fill="${C.b500}"/>`,label:''};}
+  if(e.k==='dest'){return {shape:`<path transform="translate(${r1(e.x-14)} ${r1(e.y-36)})" d="M14 0C6.27 0 0 6.27 0 14C0 24.5 14 36 14 36C14 36 28 24.5 28 14C28 6.27 21.73 0 14 0Z" fill="${C.red}"/><circle cx="${e.x}" cy="${r1(e.y-22)}" r="5.5" fill="#FFFFFF"/>`,label:''};}
+  return {shape:'',label:''};}
+function bbox(e){if(e.k==='icon'){const s=e.s||24; return {x:e.x,y:e.y,w:s,h:s};}
+  if(e.k==='block'&&(e.v==='store'||e.v==='storeGray')){const ls=(txt(e)||' ').split('\n'), w=Math.max(24,...ls.map(l=>tw(l,11))), h=Math.max(24,ls.length*13); return {x:e.x-w/2,y:e.y-h/2,w,h};}
+  if(e.k==='block') return {x:e.x,y:e.y,w:e.w,h:e.h};
+  if(e.k==='text'){const ls=txt(e).split('\n'), fs=e.fs||18, w=Math.max(20,...ls.map(l=>tw(l,fs))), h=ls.length*fs*1.3; return {x:e.x-w/2,y:e.y-h/2,w,h};}
+  if(e.k==='you') return {x:e.x-22,y:e.y-22,w:44,h:44};
+  if(e.k==='dest') return {x:e.x-14,y:e.y-36,w:28,h:36};
+  return {x:e.x,y:e.y,w:10,h:10};}
+const KIND=e=>e.k==='icon'?(ICONS[e.type]?.n||'아이콘'):e.k==='block'?(BLOCKS[e.v]?.n||'블록'):e.k==='text'?'글자':e.k==='you'?'현재 위치':'목적지';
+const NAME=e=>(e.text||'').replace(/\n/g,' ')||KIND(e);
+
+/* ---------- render ---------- */
+function renderBase(){$('baseG').innerHTML=base?`<svg x="${base.vb[0]}" y="${base.vb[1]}" width="${base.vb[2]}" height="${base.vb[3]}" viewBox="${base.vb.join(' ')}" overflow="visible">${base.inner}</svg>`:''; $('drop').hidden=!!base;}
+function renderItems(){$('itemsG').innerHTML=items.map(e=>{const p=itemSVG(e); return `<g class="it" data-id="${e.id}">${p.shape}${p.label}</g>`;}).join('');}
+const px=()=>vb.w/Math.max(1,cv.clientWidth);
+function renderSel(){const k=px(); let s='';
+  for(const id of sel){const e=byId(id); if(!e) continue; const b=bbox(e); s+=`<rect x="${b.x-3*k}" y="${b.y-3*k}" width="${b.w+6*k}" height="${b.h+6*k}" fill="none" stroke="${C.b500}" stroke-width="${1.5*k}" stroke-dasharray="${4*k} ${3*k}" pointer-events="none"/>`;
+    if(sel.size===1&&e.k==='block'&&e.v!=='store'&&e.v!=='storeGray'){const hs=8*k; s+=`<rect data-h="se" x="${e.x+e.w-hs/2}" y="${e.y+e.h-hs/2}" width="${hs}" height="${hs}" fill="#FFFFFF" stroke="${C.b500}" stroke-width="${1.5*k}" style="cursor:nwse-resize"/>`;}}
+  $('selG').innerHTML=s;}
+function setVB(){cv.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); renderSel();}
+function fit(){if(!base) return; const W=cv.clientWidth||800,H=cv.clientHeight||500,ar=W/H,[bx,by,bw,bh]=base.vb,pad=Math.max(bw,bh)*0.03; let w=bw+pad*2,h=bh+pad*2; if(w/h>ar) h=w/ar; else w=h*ar; vb={x:bx+bw/2-w/2,y:by+bh/2-h/2,w,h}; setVB();}
+function renderList(){$('list').innerHTML=items.map(e=>`<div class="li${sel.has(e.id)?' sel':''}" data-id="${e.id}"><span>${esc(NAME(e))}</span><small>${esc(KIND(e))}</small></div>`).join('');}
+function refresh(){renderItems(); renderSel(); renderList(); renderInsp(); updUndo(); save();}
+function light(){renderItems(); renderSel(); save();}
+
+/* ---------- inspector ---------- */
+function opt(map,cur){return Object.entries(map).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${esc(v)}</option>`).join('');}
+function renderInsp(){const el=$('insp'), list=[...sel].map(byId).filter(Boolean);
+  if(!list.length){el.innerHTML=`<h3>지도</h3>${base?`<div class="row" style="color:var(--muted);font-size:12px">${r1(base.vb[2])} × ${r1(base.vb[3])}</div>`:''}<div class="row"><label class="btn" for="fOpen">다른 SVG 열기</label></div>`; return;}
+  if(list.length>1){el.innerHTML=`<h3>${list.length}개 선택</h3><div class="row"><button class="btn" id="iDup">복제</button><button class="btn danger" id="iDel">삭제</button></div>`; $('iDup').onclick=dup; $('iDel').onclick=del; return;}
+  const e=list[0]; let h=`<h3>${esc(KIND(e))}</h3>`;
+  const multi=e.k!=='icon';
+  if(e.k!=='you'&&e.k!=='dest'){
+    h+=multi?`<label class="f">이름<textarea id="iT">${esc(e.text||'')}</textarea></label><label class="f">영어<textarea id="iEn" placeholder="${esc(EN[(e.text||'').trim()]||'')}">${esc(e.en||'')}</textarea></label>`
+            :`<label class="f">라벨<input type="text" id="iT" value="${esc(e.text||'')}"></label><label class="f">영어<input type="text" id="iEn" value="${esc(e.en||'')}" placeholder="${esc(EN[(e.text||'').trim()]||'')}"></label>`;}
+  if(e.k==='icon') h+=`<label class="f">아이콘<select id="iType">${opt(Object.fromEntries(Object.entries(ICONS).map(([k,I])=>[k,I.n])),e.type)}</select></label><label class="f">라벨 위치<select id="iLp">${opt({right:'오른쪽',below:'아래',left:'왼쪽',none:'숨김'},e.lp||'right')}</select></label>`;
+  if(e.k==='block') h+=`<label class="f">종류<select id="iV">${opt(Object.fromEntries(Object.entries(BLOCKS).map(([k,B])=>[k,B.n])),e.v)}</select></label>`;
+  h+=`<div class="grid2"><label class="f">X<input type="number" id="iX" value="${r1(e.x)}"></label><label class="f">Y<input type="number" id="iY" value="${r1(e.y)}"></label>`;
+  if(e.k==='block'&&e.v!=='store'&&e.v!=='storeGray') h+=`<label class="f">폭<input type="number" id="iW" value="${r1(e.w)}"></label><label class="f">높이<input type="number" id="iH" value="${r1(e.h)}"></label>`;
+  if(e.k==='text') h+=`<label class="f">글자 크기<input type="number" id="iFs" value="${e.fs||18}"></label>`;
+  h+=`</div><div class="row"><button class="btn" id="iDup">복제</button><button class="btn danger" id="iDel">삭제</button></div>`;
+  el.innerHTML=h;
+  let cp=false; const ck=()=>{if(!cp){checkpoint(); cp=true;}};
+  const bind=(id,fn,ev='input')=>{const n=$(id); if(n) n.addEventListener(ev,x=>{ck(); fn(x.target); light(); renderList();});};
+  bind('iT',t=>{e.text=t.value; const en=$('iEn'); if(en) en.placeholder=EN[t.value.trim()]||'';}); bind('iEn',t=>{e.en=t.value;});
+  bind('iType',t=>{e.type=t.value;},'change'); bind('iLp',t=>{e.lp=t.value;},'change'); bind('iV',t=>{const wasChip=e.v==='store'||e.v==='storeGray'; e.v=t.value; const isChip=e.v==='store'||e.v==='storeGray';
+    if(wasChip&&!isChip){e.w=96;e.h=32;e.x-=48;e.y-=16;} if(!wasChip&&isChip){e.x+=e.w/2;e.y+=e.h/2;} renderInsp();},'change');
+  bind('iX',t=>{e.x=+t.value||0;}); bind('iY',t=>{e.y=+t.value||0;}); bind('iW',t=>{e.w=Math.max(8,+t.value||8);}); bind('iH',t=>{e.h=Math.max(8,+t.value||8);}); bind('iFs',t=>{e.fs=Math.max(6,+t.value||18);});
+  $('iDup').onclick=dup; $('iDel').onclick=del;}
+function syncPos(){const l=[...sel]; if(l.length!==1) return; const e=byId(l[0]); const s=(id,v)=>{const n=$(id); if(n&&document.activeElement!==n) n.value=r1(v);}; s('iX',e.x); s('iY',e.y); if(e.w!=null) s('iW',e.w); if(e.h!=null) s('iH',e.h);}
+function dup(){const l=[...sel].map(byId).filter(Boolean); if(!l.length) return; checkpoint(); const k=Math.max(8,vb.w/80); const n=l.map(e=>({...JSON.parse(JSON.stringify(e)),id:uid(),x:e.x+k,y:e.y+k})); items.push(...n); sel=new Set(n.map(e=>e.id)); refresh();}
+function del(){if(!sel.size) return; checkpoint(); items=items.filter(e=>!sel.has(e.id)); sel.clear(); refresh();}
+
+/* ---------- palette ---------- */
+const icoBtn=(t,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${iconSVG(t,0,0,24)}</svg>`;
+$('palIcons').innerHTML=Object.entries(ICONS).map(([k,I])=>`<button class="ib" data-icon="${k}">${icoBtn(k)}<span>${I.n}</span></button>`).join('');
+const tilePrev={store:`<svg width="64" height="26" viewBox="0 0 64 26"><rect x="20" y="1" width="24" height="24" rx="4" fill="${C.b100}"/><text x="32" y="17" font-family="${FONT}" font-size="11" font-weight="500" fill="${C.b800}" text-anchor="middle">매장명</text></svg>`,
+  storeGray:`<svg width="64" height="26" viewBox="0 0 64 26"><rect x="20" y="1" width="24" height="24" rx="4" fill="${C.n100}"/><text x="32" y="17" font-family="${FONT}" font-size="11" font-weight="500" fill="${C.b800}" text-anchor="middle">매장명</text></svg>`,
+  facility:`<svg width="72" height="26" viewBox="0 0 72 26"><rect x="1" y="1" width="70" height="24" rx="4" fill="${C.b100}"/><text x="36" y="17" font-family="${FONT}" font-size="11" font-weight="500" fill="${C.b800}" text-anchor="middle">시설</text></svg>`,
+  room:`<svg width="72" height="26" viewBox="0 0 72 26"><rect x="1" y="1" width="70" height="24" rx="4" fill="${C.n100}"/><text x="36" y="17" font-family="${FONT}" font-size="11" font-weight="500" fill="${C.n500}" text-anchor="middle">운영시설</text></svg>`,
+  text:`<svg width="64" height="26" viewBox="0 0 64 26"><text x="32" y="18" font-family="${FONT}" font-size="15" font-weight="700" fill="${C.n400}" text-anchor="middle">맞 이 방</text></svg>`,
+  you:`<svg width="26" height="26" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="${C.b500}" fill-opacity=".35"/><circle cx="22" cy="22" r="11" fill="#fff"/><circle cx="22" cy="22" r="7" fill="${C.b500}"/></svg>`};
+const TILES=[['store','매장 (파랑)'],['storeGray','매장 (회색)'],['facility','시설 블록'],['room','운영시설 블록'],['text','구역 글자'],['you','현재 위치']];
+$('palBlocks').innerHTML=TILES.map(([k,n])=>`<button class="tile" data-tile="${k}">${tilePrev[k]}<span>${n}</span></button>`).join('');
+function center(){return {x:vb.x+vb.w/2,y:vb.y+vb.h/2};}
+function add(e){if(!base){toast('먼저 SVG 지도를 여세요'); return;} checkpoint(); e.id=uid(); items.push(e); sel=new Set([e.id]); refresh();}
+$('palIcons').onclick=ev=>{const b=ev.target.closest('[data-icon]'); if(!b) return; const c=center(), t=b.dataset.icon;
+  const lp=t==='train'?'below':(t==='exit'?'right':'none'), text=t==='train'?'타는 곳':t==='exit'?'출입구':'';
+  add({k:'icon',type:t,x:r1(c.x-12),y:r1(c.y-12),s:24,text,en:'',lp});};
+$('palBlocks').onclick=ev=>{const b=ev.target.closest('[data-tile]'); if(!b) return; const c=center(), t=b.dataset.tile;
+  if(t==='store'||t==='storeGray') add({k:'block',v:t,x:r1(c.x),y:r1(c.y),text:'매장명',en:''});
+  else if(t==='facility'||t==='room') add({k:'block',v:t,x:r1(c.x-48),y:r1(c.y-16),w:96,h:32,text:t==='room'?'운영시설':'시설명',en:''});
+  else if(t==='text') add({k:'text',x:r1(c.x),y:r1(c.y),text:'맞 이 방',en:'Concourse',fs:18,c:C.n400});
+  else add({k:'you',x:r1(c.x),y:r1(c.y)});};
+$('list').onclick=ev=>{const li=ev.target.closest('[data-id]'); if(!li) return; if(ev.shiftKey){sel.has(li.dataset.id)?sel.delete(li.dataset.id):sel.add(li.dataset.id);} else sel=new Set([li.dataset.id]); renderSel(); renderList(); renderInsp();};
+
+/* ---------- pointer ---------- */
+function mp(ev){const pt=cv.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; return pt.matrixTransform(cv.getScreenCTM().inverse());}
+let drag=null;
+cv.addEventListener('pointerdown',ev=>{if(ev.button!==0&&ev.button!==1) return; const p=mp(ev); cv.setPointerCapture(ev.pointerId);
+  const h=ev.target.closest('[data-h]'); if(h){const e=byId([...sel][0]); drag={k:'resize',e,p,o:{w:e.w,h:e.h},pre:JSON.stringify(items)}; return;}
+  const g=ev.target.closest('.it'); if(g&&ev.button===0){const id=g.dataset.id;
+    if(ev.shiftKey){sel.has(id)?sel.delete(id):sel.add(id);} else if(!sel.has(id)) sel=new Set([id]);
+    renderSel(); renderList(); renderInsp(); drag={k:'move',p,start:[...sel].map(i=>{const e=byId(i); return [e,e.x,e.y];}),pre:JSON.stringify(items),moved:false}; return;}
+  drag={k:'pan',sx:ev.clientX,sy:ev.clientY,vx:vb.x,vy:vb.y,moved:false}; cv.classList.add('panning');});
+cv.addEventListener('pointermove',ev=>{if(!drag) return;
+  if(drag.k==='pan'){const k=px(), dx=ev.clientX-drag.sx, dy=ev.clientY-drag.sy; if(Math.hypot(dx,dy)>3) drag.moved=true; vb.x=drag.vx-dx*k; vb.y=drag.vy-dy*k; setVB(); return;}
+  const p=mp(ev), dx=p.x-drag.p.x, dy=p.y-drag.p.y;
+  if(drag.k==='move'){if(!drag.moved&&Math.hypot(dx,dy)<2*px()) return; drag.moved=true; for(const [e,x0,y0] of drag.start){e.x=r1(x0+dx); e.y=r1(y0+dy);} renderItems(); renderSel(); syncPos(); return;}
+  if(drag.k==='resize'){drag.moved=true; drag.e.w=Math.max(8,r1(drag.o.w+dx)); drag.e.h=Math.max(8,r1(drag.o.h+dy)); renderItems(); renderSel(); syncPos();}});
+function endDrag(){if(!drag) return; cv.classList.remove('panning');
+  if(drag.k==='pan'&&!drag.moved){sel.clear(); renderSel(); renderList(); renderInsp();}
+  if((drag.k==='move'||drag.k==='resize')&&drag.moved){hist.push(drag.pre); fut=[]; updUndo(); save(); renderList();}
+  drag=null;}
+cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('wheel',ev=>{ev.preventDefault(); zoomAt(mp(ev),Math.exp(-ev.deltaY*(ev.ctrlKey?0.01:0.0018)));},{passive:false});
+function zoomAt(p,f){const nw=Math.max(20,vb.w/f), s=nw/vb.w; vb.x=p.x-(p.x-vb.x)*s; vb.y=p.y-(p.y-vb.y)*s; vb.w=nw; vb.h*=s; setVB();}
+$('zIn').onclick=()=>zoomAt(center(),1.25); $('zOut').onclick=()=>zoomAt(center(),0.8); $('zFit').onclick=fit;
+window.addEventListener('resize',()=>{const W=cv.clientWidth,H=cv.clientHeight; if(W&&H){vb.h=vb.w*H/W; setVB();}});
+document.addEventListener('keydown',ev=>{const tag=(ev.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea'||tag==='select') return; const mod=ev.metaKey||ev.ctrlKey;
+  if(mod&&ev.key.toLowerCase()==='z'){ev.preventDefault(); ev.shiftKey?redo():undo(); return;}
+  if(mod&&ev.key.toLowerCase()==='y'){ev.preventDefault(); redo(); return;}
+  if(mod&&ev.key.toLowerCase()==='d'){ev.preventDefault(); dup(); return;}
+  if(ev.key==='Delete'||ev.key==='Backspace'){if(sel.size){ev.preventDefault(); del();} return;}
+  if(ev.key==='Escape'){sel.clear(); renderSel(); renderList(); renderInsp(); return;}
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];
+  if(d&&sel.size){ev.preventDefault(); const s=ev.shiftKey?10:1; checkpoint(); for(const id of sel){const e=byId(id); e.x=r1(e.x+d[0]*s); e.y=r1(e.y+d[1]*s);} light(); syncPos();}});
+
+/* ---------- open SVG ---------- */
+function openSVG(text,name){let d; try{d=new DOMParser().parseFromString(text,'image/svg+xml');}catch(e){} const root=d&&d.documentElement;
+  if(!root||root.nodeName.toLowerCase()!=='svg'||d.querySelector('parsererror')){toast('SVG 파일을 읽지 못했어요'); return;}
+  // a map saved from this editor: its added layer becomes editable again
+  const added=root.querySelector('#map-additions'); let restored=[];
+  if(added){const data=added.getAttribute('data-items'); try{restored=JSON.parse(decodeURIComponent(data||''))||[];}catch(e){restored=[];} added.remove();}
+  let v=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  if(v.length!==4||v.some(isNaN)){const w=parseFloat(root.getAttribute('width'))||1000, h=parseFloat(root.getAttribute('height'))||600; v=[0,0,w,h];}
+  const attrs={}; for(const a of root.attributes) if(!/^(xmlns(:.*)?|viewBox|width|height)$/i.test(a.name)) attrs[a.name]=a.value;
+  const ns={}; for(const a of root.attributes) if(/^xmlns:/.test(a.name)) ns[a.name]=a.value;
+  base={inner:root.innerHTML,vb:v,w:root.getAttribute('width'),h:root.getAttribute('height'),attrs,ns};
+  items=restored.map(e=>({...e,id:e.id||uid()})); hist=[]; fut=[]; sel.clear();
+  docName=(name||'지도').replace(/\.svg$/i,'').replace(/_en$/,''); $('docName').value=docName;
+  renderBase(); refresh(); requestAnimationFrame(fit);}
+$('fOpen').onchange=ev=>{const f=ev.target.files[0]; ev.target.value=''; if(f) f.text().then(t=>openSVG(t,f.name));};
+const stage=$('stage');
+stage.addEventListener('dragover',e=>{e.preventDefault(); $('drop').classList.add('over');});
+stage.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
+stage.addEventListener('drop',e=>{e.preventDefault(); $('drop').classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) f.text().then(t=>openSVG(t,f.name));});
+
+/* ---------- export: original map untouched + one added group, split into stores / facilities / icons / labels ---------- */
+function exportSVG(){if(!base) return '';
+  const L={stores:[],facilities:[],icons:[],labels:[]}, cnt={}; const nid=b=>{cnt[b]=(cnt[b]||0)+1; return b+'-'+String(cnt[b]).padStart(2,'0');};
+  for(const e of items){const p=itemSVG(e), b=e.k==='icon'?e.type:e.k==='block'?(e.v==='storeGray'?'store':e.v):e.k==='text'?'area-label':e.k==='you'?'you-are-here':'destination', id=nid(b), nm=esc(NAME(e));
+    const layer=e.k==='block'?(e.v==='store'||e.v==='storeGray'?'stores':'facilities'):(e.k==='text'?'labels':'icons');
+    if(p.shape) L[layer].push(`<g id="${id}" class="${e.k==='icon'?'ico-'+e.type:e.k==='block'?'blk-'+e.v:e.k}" data-name="${nm}">${p.shape}</g>`);
+    if(p.label) L.labels.push(`<g id="${id}${p.shape?'-label':''}" data-name="${nm}">${p.label}</g>`);}
+  const css=Object.entries(ICONS).map(([k,I])=>`#map-additions .ico-${k} .ico-bg{fill:${I.c}}`).join('')+Object.entries(BLOCKS).map(([k,B])=>`#map-additions .blk-${k} rect{fill:${B.fill}}`).join('')+`#map-additions text{font-family:${FONT}}`;
+  const data=encodeURIComponent(JSON.stringify(items.map(({id,...r})=>r)));
+  const at=Object.entries(base.attrs).map(([k,v])=>` ${k}="${esc(v)}"`).join('')+Object.entries(base.ns||{}).map(([k,v])=>` ${k}="${esc(v)}"`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg"${base.w?` width="${esc(base.w)}"`:''}${base.h?` height="${esc(base.h)}"`:''} viewBox="${base.vb.join(' ')}"${at}>${base.inner}<g id="map-additions" data-items="${data}"><style>${css}</style>`+
+    ['stores','facilities','icons','labels'].map(k=>`<g id="added-${k}">${L[k].join('')}</g>`).join('')+`</g></svg>`;}
+const fname=()=>(($('docName').value||'지도').replace(/[\\/:*?"<>|]/g,'_'))+(lang==='en'?'_en':'')+'.svg';
+$('bSvg').onclick=()=>{const s=exportSVG(); if(!s){toast('먼저 SVG 지도를 여세요'); return;} const u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'})); const a=document.createElement('a'); a.href=u; a.download=fname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000); toast('저장했어요');};
+$('bCopy').onclick=()=>{const s=exportSVG(); if(!s){toast('먼저 SVG 지도를 여세요'); return;} navigator.clipboard.writeText(s).then(()=>toast('복사했어요'),()=>toast('복사가 막혔어요. SVG 저장을 쓰세요'));};
+$('langSeg').onclick=ev=>{const b=ev.target.closest('[data-l]'); if(!b) return; lang=b.dataset.l; $('langSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderItems(); renderSel();};
+$('docName').oninput=e=>{docName=e.target.value; save();};
+$('bUndo').onclick=undo; $('bRedo').onclick=redo;
+function toast(t){const n=$('toast'); n.textContent=t; n.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>n.hidden=true,2600);}
+
+/* ---------- boot ---------- */
+load(); $('docName').value=docName; renderBase(); refresh(); requestAnimationFrame(fit);
+window.__ed={items:()=>items,exportSVG,openSVG};
+})();
+</script>
+</body></html>
