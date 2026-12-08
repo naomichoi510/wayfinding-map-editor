@@ -42,7 +42,6 @@ header b{font-size:16px;font-weight:700;margin-right:6px}
 #baseG text{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 #cv.lang-en #baseG #labels-ko,#cv.lang-en #baseG [id$="-ko"]{display:none}
 #cv.lang-en #baseG #labels-en,#cv.lang-en #baseG .en,#cv.lang-en #baseG [id$="-en"]{display:inline!important}
-#baseG{opacity:var(--map-opacity,1)}
 .drop{position:absolute;inset:24px 24px 24px 384px;border:2px dashed var(--neutral-400);border-radius:var(--radius-20);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--neutral-500);background:rgba(245,247,248,.6)}
 .drop.over{border-color:var(--blue-500);background:var(--blue-50)}
 /* Tool panel (Figma 558:7712): 340 wide, radius 20, padding 20, gap 18 */
@@ -517,9 +516,10 @@ window.__ed={items:()=>items,exportSVG,openSVG,sel:()=>sel};
 "use strict";
 const $=id=>document.getElementById(id);
 const embed=new URLSearchParams(location.search).get('embed')==='1'||document.documentElement.dataset.embed==='1';
-/* plan opacity: TODO(contract) the original floor plan is not stored yet, so for now the slider dims the map layer */
+/* plan opacity: only for the original floor plan layer (--plan-opacity). The map SVG itself is never dimmed.
+   TODO(contract) the original floor plan is not stored yet; it will be uploaded later and drawn under the map */
 const op=$('planOpacity'), opV=$('planOpacityV');
-const setOp=()=>{opV.textContent=op.value+'%'; document.documentElement.style.setProperty('--map-opacity',String(0.4+0.6*(op.value/100)));};
+const setOp=()=>{opV.textContent=op.value+'%'; document.documentElement.style.setProperty('--plan-opacity',String(op.value/100));};
 op.addEventListener('input',setOp); setOp();
 /* inspector card: only while something is selected, or while no map is open in standalone mode */
 const card=document.querySelector('.insp-card');
