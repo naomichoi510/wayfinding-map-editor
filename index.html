@@ -2,60 +2,117 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>실내지도 시설 편집기</title>
 <style>
-:root{--bg:#E9EEF2;--panel:#fff;--panel-2:#F5F7F8;--line:#D9E1E8;--fg:#172435;--muted:#6B7C8F;--accent:#1B69F1;--accent-soft:#F0F6FF;--danger:#E41C34;--stage:#DDE4EA;
-  --font:"Pretendard","Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif}
+/* Design tokens: same names as the CMS (src/ui/admin/tokens.css), from the Figma color styles */
+:root{--neutral-0:#ffffff;--neutral-50:#f5f7f8;--neutral-100:#eaf0f4;--neutral-200:#d9e1e8;--neutral-400:#98a6b5;--neutral-500:#6b7c8f;--neutral-600:#526174;--neutral-900:#172435;
+  --blue-50:#f0f6ff;--blue-100:#d6e4fc;--blue-400:#4d8af4;--blue-500:#1b69f1;--blue-600:#1759cd;--blue-800:#0f3a85;--red-50:#fdedef;--red-500:#e41c34;--green-600:#00944e;
+  --x-stage:#e9eef2;--x-toast:#172435;
+  --shadow-panel:0 4px 12px rgba(20,23,26,.1);--shadow-dropdown:0 8px 24px rgba(20,26,38,.12);
+  --radius-8:8px;--radius-10:10px;--radius-12:12px;--radius-20:20px;--radius-999:999px;
+  /* older names kept so existing inline styles still resolve */
+  --bg:var(--x-stage);--panel:var(--neutral-0);--panel-2:var(--neutral-50);--line:var(--neutral-200);--fg:var(--neutral-900);--muted:var(--neutral-500);--accent:var(--blue-500);--accent-soft:var(--blue-50);--danger:var(--red-500);--stage:var(--x-stage);
+  --font:"Pretendard","Pretendard Variable",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:13px;overflow:hidden}
+body{background:var(--x-stage);color:var(--neutral-900);font-family:var(--font);font-size:13px;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{height:100%;display:grid;grid-template-rows:auto 1fr}
-header{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header b{font-size:15px;margin-right:6px}
-#docName{border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 8px;width:200px}
-#docName:hover,#docName:focus{border-color:var(--line);background:var(--panel-2)}
+.embed .app{grid-template-rows:1fr}
+.embed header{display:none}
+header{display:flex;align-items:center;gap:8px;padding:10px 20px;background:var(--neutral-0);border-bottom:1px solid var(--neutral-100);flex-wrap:wrap}
+header b{font-size:16px;font-weight:700;margin-right:6px}
+#docName{border:1px solid transparent;background:transparent;border-radius:var(--radius-8);padding:6px 10px;width:200px}
+#docName:hover,#docName:focus{border-color:var(--neutral-200);background:var(--neutral-50);outline:0}
 .sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.btn:hover{background:var(--panel-2)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.danger{color:var(--danger)}
+.btn{border:1px solid var(--neutral-200);background:var(--neutral-0);border-radius:var(--radius-8);padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:500}
+.btn:hover{background:var(--neutral-50)}
+.btn.primary{background:var(--blue-500);border-color:var(--blue-500);color:var(--neutral-0)}
+.btn.primary:hover{background:var(--blue-600)}
+.btn.danger{color:var(--red-500)}
 .btn[disabled]{opacity:.45;cursor:default}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:var(--panel);padding:6px 12px;cursor:pointer}
-.seg button.on{background:var(--accent);color:#fff}
-.work{display:grid;grid-template-columns:232px minmax(0,1fr) 272px;min-height:0}
-aside{background:var(--panel);overflow:auto;min-height:0}
-aside.left{border-right:1px solid var(--line)} aside.right{border-left:1px solid var(--line)}
-.sec{padding:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.sec h3{margin:0;font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:700}
-.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.ib{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 0 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--muted)}
-.ib:hover{border-color:var(--accent);color:var(--fg)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tile{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
-.tile:hover{border-color:var(--accent);color:var(--fg)}
-.list{display:flex;flex-direction:column;gap:1px}
-.li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px;min-width:0}
-.li:hover{background:var(--panel-2)} .li.sel{background:var(--accent-soft);color:var(--accent)}
-.li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li small{color:var(--muted);margin-left:auto;flex:none}
-input[type=text],input[type=number],select,textarea{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:5px 7px;width:100%;min-width:0}
-textarea{resize:vertical;min-height:48px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row{display:flex;gap:6px;flex-wrap:wrap}
-.stage{position:relative;background:var(--stage);min-width:0;min-height:0;overflow:hidden}
+.seg{display:flex;border:1px solid var(--neutral-200);border-radius:var(--radius-8);overflow:hidden;background:var(--neutral-0)}
+.seg button{border:0;background:var(--neutral-0);padding:7px 12px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--blue-500);color:var(--neutral-0)}
+/* work area: the map fills it, panels float on top (Figma 558:7599) */
+.work{position:relative;min-height:0}
+.stage{position:absolute;inset:0;background:var(--x-stage);overflow:hidden}
 #cv{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv.panning{cursor:grabbing}
 .it,#baseG [data-eid]{cursor:move}
 #baseG text{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 #cv.lang-en #baseG #labels-ko,#cv.lang-en #baseG [id$="-ko"]{display:none}
 #cv.lang-en #baseG #labels-en,#cv.lang-en #baseG .en,#cv.lang-en #baseG [id$="-en"]{display:inline!important}
-.drop{position:absolute;inset:24px;border:2px dashed #AFBCCA;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);background:rgba(245,247,248,.6)}
-.drop.over{border-color:var(--accent);background:var(--accent-soft)}
-.float{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 4px 16px rgba(10,20,35,.1)}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#172435;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;z-index:30}
-@media (max-width:960px){body{overflow:auto}.app{height:auto}.work{grid-template-columns:1fr}.stage{height:62vh}}
+.drop{position:absolute;inset:24px 24px 24px 384px;border:2px dashed var(--neutral-400);border-radius:var(--radius-20);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--neutral-500);background:rgba(245,247,248,.6)}
+.drop.over{border-color:var(--blue-500);background:var(--blue-50)}
+/* Tool panel (Figma 558:7712): 340 wide, radius 20, padding 20, gap 18 */
+.tool{position:absolute;left:20px;top:20px;bottom:20px;width:340px;background:var(--neutral-0);border-radius:var(--radius-20);box-shadow:var(--shadow-panel);overflow:hidden;padding:8px 6px 8px 0;display:flex;z-index:2}
+/* scrolls inside the rounded panel, so the corners stay round; thin scrollbar in the main blue */
+.tool-scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 12px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-gutter:stable}
+.tool-scroll>*{flex:none}
+.tool-scroll::-webkit-scrollbar{width:6px}
+.tool-scroll::-webkit-scrollbar-track{background:transparent}
+.tool-scroll::-webkit-scrollbar-thumb{background:var(--blue-500);border-radius:var(--radius-999)}
+@supports not selector(::-webkit-scrollbar){.tool-scroll,.insp-card{scrollbar-width:thin;scrollbar-color:var(--blue-500) transparent}}
+.tool-scroll::-webkit-scrollbar-button,.insp-card::-webkit-scrollbar-button{display:none}
+.insp-card::-webkit-scrollbar{width:6px}
+.insp-card::-webkit-scrollbar-thumb{background:var(--blue-500);border-radius:var(--radius-999)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;min-height:20px}
+.sec h3,.sec-h h3{margin:0;font-size:13px;font-weight:700;color:var(--neutral-900)}
+.divider{height:1px;background:var(--neutral-100)}
+.link-add{border:0;background:none;padding:0;cursor:pointer;color:var(--blue-500);font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.link-add:hover{color:var(--blue-600)}
+.floors{display:flex;flex-direction:column;gap:2px}
+.floor{position:relative;height:36px;border-radius:var(--radius-12);display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;cursor:pointer;font-size:14px;font-weight:500;color:var(--neutral-900)}
+.floor:hover{background:var(--neutral-50)}
+.floor.sel{background:var(--blue-50);color:var(--blue-600);font-weight:700}
+.floor .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.floor .code{font-size:11px;font-weight:500;color:var(--neutral-400)}
+.kebab{width:24px;height:24px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--neutral-500);display:flex;align-items:center;justify-content:center}
+.kebab:hover{background:var(--neutral-100)}
+.menu{position:fixed;z-index:20;min-width:116px;background:var(--neutral-0);border-radius:var(--radius-10);box-shadow:var(--shadow-dropdown);padding:6px;display:flex;flex-direction:column}
+.menu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;color:var(--neutral-900)}
+.menu button:hover,.menu button:focus{background:var(--neutral-50);outline:0}
+.menu button.danger{color:var(--red-500)}
+.tiles{display:grid;grid-template-columns:repeat(3,96px);gap:6px;justify-content:space-between}
+.tile{height:75px;border:1px solid var(--neutral-100);background:var(--neutral-0);border-radius:var(--radius-10);padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:500;color:var(--neutral-500)}
+.icons{display:grid;grid-template-columns:repeat(4,70px);gap:6px;justify-content:space-between}
+.ib{height:59px;border:1px solid var(--neutral-100);background:var(--neutral-0);border-radius:var(--radius-10);padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:500;color:var(--neutral-500);white-space:nowrap;overflow:hidden}
+.tile:hover,.ib:hover,.tile:focus-visible,.ib:focus-visible{background:var(--blue-50);border:1.5px solid var(--blue-500);color:var(--blue-600);outline:0}
+.range-h{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.range-h span{font-weight:500;color:var(--neutral-600)}
+input[type=range]{width:100%;accent-color:var(--blue-500);margin:0}
+.list{display:flex;flex-direction:column;gap:1px}
+.li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--radius-8);cursor:pointer;font-size:12px;min-width:0}
+.li:hover{background:var(--neutral-50)} .li.sel{background:var(--blue-50);color:var(--blue-600)}
+.li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{color:var(--neutral-500);margin-left:auto;flex:none}
+details.sec>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:" ▾";color:var(--neutral-400)}
+/* inspector: floating card on the right, under the undo/redo bar */
+.insp-card{position:absolute;right:20px;top:86px;width:272px;max-height:calc(100% - 172px);overflow-y:auto;background:var(--neutral-0);border-radius:var(--radius-20);box-shadow:var(--shadow-panel);z-index:2}
+.insp-card .sec{padding:18px}
+.insp-card h3{margin:0;font-size:13px;font-weight:700}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--neutral-200);background:var(--neutral-0);border-radius:var(--radius-8);padding:7px 9px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue-500)}
+textarea{resize:vertical;min-height:48px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--neutral-500)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+/* undo/redo (Figma 87×46) + language, top right */
+.top-tools{position:absolute;right:20px;top:20px;display:flex;gap:8px;z-index:2}
+.pill{display:flex;align-items:center;height:46px;padding:0 6px;background:var(--neutral-0);border-radius:var(--radius-12);box-shadow:var(--shadow-panel)}
+.pill .ico{width:36px;height:34px;border:0;background:none;border-radius:var(--radius-8);cursor:pointer;color:var(--neutral-600);display:flex;align-items:center;justify-content:center}
+.pill .ico:hover{background:var(--neutral-50)}
+.pill .ico[disabled]{opacity:.35;cursor:default;background:none}
+.pill .bar{width:1px;height:18px;background:var(--neutral-200)}
+.pill .seg{border:0}
+.pill .seg button{padding:6px 10px;border-radius:var(--radius-8);font-size:12px}
+.float{position:absolute;right:20px;bottom:20px;display:flex;gap:4px;background:var(--neutral-0);border-radius:var(--radius-12);padding:6px;box-shadow:var(--shadow-panel);z-index:2}
+.float .btn{border:0;height:34px;min-width:34px;padding:0 10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--x-toast);color:var(--neutral-0);padding:9px 16px;border-radius:var(--radius-999);font-size:12.5px;z-index:30}
+@media (max-width:960px){.tool{width:300px}.tiles{grid-template-columns:repeat(3,1fr)}.icons{grid-template-columns:repeat(4,1fr)}.drop{left:344px}.insp-card{width:240px}}
 </style></head><body>
 <div class="app">
   <header>
@@ -64,18 +121,10 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mu
     <label class="btn primary" for="fOpen">SVG 지도 열기</label>
     <input type="file" id="fOpen" accept=".svg,image/svg+xml" hidden>
     <div class="sp"></div>
-    <button class="btn" id="bUndo" aria-label="실행 취소">↶</button>
-    <button class="btn" id="bRedo" aria-label="다시 실행">↷</button>
-    <div class="seg" id="langSeg"><button data-l="ko" class="on">한국어</button><button data-l="en">English</button></div>
     <button class="btn" id="bSvg">SVG 저장</button>
     <button class="btn" id="bCopy">SVG 복사</button>
   </header>
   <div class="work">
-    <aside class="left">
-      <div class="sec"><h3>매장·시설</h3><div class="tiles" id="palBlocks"></div></div>
-      <div class="sec"><h3>아이콘</h3><div class="icons" id="palIcons"></div></div>
-      <div class="sec"><h3>요소 목록</h3><div class="list" id="list"></div></div>
-    </aside>
     <section class="stage" id="stage">
       <svg id="cv" xmlns="http://www.w3.org/2000/svg" aria-label="지도 편집 화면">
         <g id="baseG"></g><g id="itemsG"></g><g id="selG"></g>
@@ -84,9 +133,35 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mu
         <b style="color:var(--fg);font-size:15px">SVG 지도를 끌어 놓거나 여세요</b>
         <label class="btn primary" for="fOpen">SVG 지도 열기</label>
       </div>
+      <aside class="tool" aria-label="도구"><div class="tool-scroll">
+        <div class="sec" id="floorSec" hidden>
+          <div class="sec-h"><h3>층</h3><button class="link-add" id="bAddFloor" type="button"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>층 추가</button></div>
+          <div class="floors" id="floorList" role="listbox" aria-label="층"></div>
+        </div>
+        <div class="divider" id="floorDiv" hidden></div>
+        <div class="sec"><h3>블록</h3><div class="tiles" id="palBlocks"></div></div>
+        <div class="divider"></div>
+        <div class="sec"><h3>아이콘</h3><div class="icons" id="palIcons"></div></div>
+        <div class="divider"></div>
+        <div class="sec">
+          <div class="range-h"><label for="planOpacity">평면도 투명도</label><span id="planOpacityV">60%</span></div>
+          <input type="range" id="planOpacity" min="0" max="100" value="60">
+        </div>
+        <div class="divider"></div>
+        <details class="sec"><summary>요소 목록</summary><div class="list" id="list"></div></details>
+      </div></aside>
+      <div class="top-tools">
+        <div class="pill">
+          <button class="ico" id="bUndo" aria-label="실행 취소"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M6 4 2.5 7.5 6 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 7.5h7.5a4.5 4.5 0 0 1 0 9H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          <span class="bar"></span>
+          <button class="ico" id="bRedo" aria-label="다시 실행"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m12 4 3.5 3.5L12 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7.5H7.5a4.5 4.5 0 0 0 0 9H10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+        <!-- 한/영 전환은 사용자 요청으로 화면에서 뺌(기능 코드는 그대로 두고 숨김) -->
+        <div class="pill" hidden><div class="seg" id="langSeg"><button data-l="ko" class="on">한국어</button><button data-l="en">English</button></div></div>
+      </div>
+      <aside class="insp-card" aria-label="선택한 요소"><div class="sec" id="insp"></div></aside>
       <div class="float"><button class="btn" id="zOut" aria-label="축소">−</button><button class="btn" id="zFit">전체 보기</button><button class="btn" id="zIn" aria-label="확대">+</button></div>
     </section>
-    <aside class="right"><div class="sec" id="insp"></div></aside>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -338,8 +413,10 @@ const tilePrev={store:`<svg width="64" height="26" viewBox="0 0 64 26"><rect x="
   facility:`<svg width="72" height="26" viewBox="0 0 72 26"><rect x="1" y="1" width="70" height="24" rx="4" fill="${C.b100}"/><text x="36" y="17" font-family="${FONT}" font-size="11" font-weight="500" fill="${C.b800}" text-anchor="middle">시설</text></svg>`,
   room:`<svg width="72" height="26" viewBox="0 0 72 26"><rect x="1" y="1" width="70" height="24" rx="4" fill="${C.n100}"/><text x="36" y="17" font-family="${FONT}" font-size="11" font-weight="500" fill="${C.n500}" text-anchor="middle">운영시설</text></svg>`,
   text:`<svg width="64" height="26" viewBox="0 0 64 26"><text x="32" y="18" font-family="${FONT}" font-size="15" font-weight="700" fill="${C.n400}" text-anchor="middle">맞 이 방</text></svg>`,
+  freeText:`<svg width="64" height="26" viewBox="0 0 64 26"><text x="32" y="17" font-family="${FONT}" font-size="12" font-weight="700" fill="${C.n600}" text-anchor="middle">글자</text></svg>`,
   you:`<svg width="26" height="26" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="${C.b500}" fill-opacity=".35"/><circle cx="22" cy="22" r="11" fill="#fff"/><circle cx="22" cy="22" r="7" fill="${C.b500}"/></svg>`};
-const TILES=[['store','매장 (파랑)'],['storeGray','매장 (회색)'],['facility','시설 블록'],['room','운영시설 블록'],['text','구역 글자'],['you','현재 위치']];
+/* tile labels follow Figma 558:7712. 6th tile "글자 입력" reuses the existing text element (k:'text'); 현재 위치 elements already on a map still render */
+const TILES=[['store','매장'],['storeGray','운영시설'],['facility','시설 블록'],['room','운영시설 블록'],['text','구역 글자'],['freeText','글자 입력']];
 $('palBlocks').innerHTML=TILES.map(([k,n])=>`<button class="tile" data-tile="${k}">${tilePrev[k]}<span>${n}</span></button>`).join('');
 function center(){return {x:vb.x+vb.w/2,y:vb.y+vb.h/2};}
 function add(e){if(!base){toast('먼저 SVG 지도를 여세요'); return;} checkpoint(); e.id=uid(); items.push(e); sel=new Set([e.id]); refresh();}
@@ -350,6 +427,7 @@ $('palBlocks').onclick=ev=>{const b=ev.target.closest('[data-tile]'); if(!b) ret
   if(t==='store'||t==='storeGray') add({k:'block',v:t,x:r1(c.x),y:r1(c.y),text:'매장명',en:''});
   else if(t==='facility'||t==='room') add({k:'block',v:t,x:r1(c.x-48),y:r1(c.y-16),w:96,h:32,text:t==='room'?'운영시설':'시설명',en:''});
   else if(t==='text') add({k:'text',x:r1(c.x),y:r1(c.y),text:'맞 이 방',en:'Waiting Area',fs:18,c:C.n400,ls:'0.3em'});
+  else if(t==='freeText') add({k:'text',x:r1(c.x),y:r1(c.y),text:'글자',en:'',fs:14,c:C.n600});
   else add({k:'you',x:r1(c.x),y:r1(c.y)});};
 $('list').onclick=ev=>{const li=ev.target.closest('[data-id]'); if(!li) return; if(ev.shiftKey){sel.has(li.dataset.id)?sel.delete(li.dataset.id):sel.add(li.dataset.id);} else sel=new Set([li.dataset.id]); renderSel(); renderList(); renderInsp();};
 
@@ -438,6 +516,61 @@ function toast(t){const n=$('toast'); n.textContent=t; n.hidden=false; clearTime
 /* ---------- boot ---------- */
 load(); $('docName').value=docName; renderBase(); refresh(); requestAnimationFrame(fit);
 window.__ed={items:()=>items,exportSVG,openSVG,sel:()=>sel};
+})();
+</script>
+<script>
+/* ---------- CMS embed (UI glue only: uses window.__ed, never changes map data handling) ----------
+   Turned on by ?embed=1 or <html data-embed="1">. Messages (all {type, ...}):
+   from the CMS : wf:floors {floors:[{id,name,code}], selectedId}  ·  wf:load {svgText, name}
+   to the CMS   : wf:ready · wf:select-floor {floorId} · wf:add-floor · wf:floor-menu {floorId, action: edit|replace-svg|replace-plan|delete}
+                  wf:changed {svgText}  (sent after an edit settles; the CMS decides what to do with it)  */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const embed=new URLSearchParams(location.search).get('embed')==='1'||document.documentElement.dataset.embed==='1';
+/* plan opacity: only for the original floor plan layer (--plan-opacity). The map SVG itself is never dimmed.
+   TODO(contract) the original floor plan is not stored yet; it will be uploaded later and drawn under the map */
+const op=$('planOpacity'), opV=$('planOpacityV');
+const setOp=()=>{opV.textContent=op.value+'%'; document.documentElement.style.setProperty('--plan-opacity',String(op.value/100));};
+op.addEventListener('input',setOp); setOp();
+/* inspector card: only while something is selected, or while no map is open in standalone mode */
+const card=document.querySelector('.insp-card');
+const syncCard=()=>{const ed=window.__ed; if(!ed) return; card.hidden=embed?ed.sel().size===0:false;};
+document.addEventListener('pointerup',()=>setTimeout(syncCard)); document.addEventListener('keyup',()=>setTimeout(syncCard)); document.addEventListener('click',()=>setTimeout(syncCard)); syncCard();
+if(!embed) return;
+document.documentElement.classList.add('embed');
+const parentOrigin=new URLSearchParams(location.search).get('parentOrigin')||self.origin; // self.origin, not location.origin: an srcdoc frame keeps its parent's origin
+const target=parentOrigin==='null'?'*':parentOrigin; // a file:// preview has an opaque origin
+const send=m=>{if(window.parent!==window) window.parent.postMessage(m,target);};
+$('floorSec').hidden=false; $('floorDiv').hidden=false;
+let floors=[], selectedId=null, menu=null;
+function closeMenu(){if(menu){menu.remove(); menu=null;}}
+function openMenu(btn,floorId){closeMenu(); const r=btn.getBoundingClientRect(); menu=document.createElement('div'); menu.className='menu'; menu.setAttribute('role','menu');
+  for(const [action,label,danger] of [['edit','층 정보 수정'],['replace-svg','지도 SVG 교체'],['replace-plan','평면도 교체'],['delete','층 삭제',true]]){
+    const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); b.textContent=label; if(danger) b.className='danger';
+    b.onclick=()=>{closeMenu(); send({type:'wf:floor-menu',floorId,action});}; menu.appendChild(b);}
+  menu.style.left=(r.right+6)+'px'; menu.style.top=r.top+'px'; document.body.appendChild(menu); menu.firstChild.focus();}
+document.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target)&&!e.target.closest('.kebab')) closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeMenu();});
+function renderFloors(){const box=$('floorList'); box.replaceChildren();
+  for(const f of floors){const row=document.createElement('div'); row.className='floor'+(f.id===selectedId?' sel':''); row.setAttribute('role','option'); row.setAttribute('aria-selected',String(f.id===selectedId)); row.tabIndex=0;
+    const n=document.createElement('span'); n.className='name'; n.textContent=f.name;
+    const c=document.createElement('span'); c.className='code'; c.textContent=f.code||'';
+    const k=document.createElement('button'); k.type='button'; k.className='kebab'; k.setAttribute('aria-label',f.name+' 메뉴');
+    k.appendChild(document.createElementNS('http://www.w3.org/2000/svg','svg')); const sv=k.firstChild; sv.setAttribute('width','14'); sv.setAttribute('height','14'); sv.setAttribute('viewBox','0 0 14 14');
+    for(const y of [3,7,11]){const ci=document.createElementNS('http://www.w3.org/2000/svg','circle'); ci.setAttribute('cx','7'); ci.setAttribute('cy',String(y)); ci.setAttribute('r','1.2'); ci.setAttribute('fill','currentColor'); sv.appendChild(ci);}
+    k.onclick=e=>{e.stopPropagation(); openMenu(k,f.id);};
+    const pick=()=>{if(f.id!==selectedId) send({type:'wf:select-floor',floorId:f.id});};
+    row.onclick=pick; row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); pick();}};
+    row.append(n,c,k); box.appendChild(row);}}
+$('bAddFloor').onclick=()=>send({type:'wf:add-floor'});
+let last=null, timer=null;
+function changed(){clearTimeout(timer); timer=setTimeout(()=>{const s=window.__ed.exportSVG(); if(s&&s!==last){last=s; send({type:'wf:changed',svgText:s});}},400);}
+for(const ev of ['pointerup','keyup','change','input']) document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('.tool .sec-h,.floors,#planOpacity')) return; changed();},true);
+window.addEventListener('message',ev=>{if(ev.source!==window.parent||ev.origin!==parentOrigin) return; const m=ev.data; if(!m||typeof m.type!=='string') return;
+  if(m.type==='wf:floors'&&Array.isArray(m.floors)){floors=m.floors.filter(f=>f&&typeof f.id==='string').map(f=>({id:f.id,name:String(f.name||''),code:String(f.code||'')})); selectedId=typeof m.selectedId==='string'?m.selectedId:null; renderFloors();}
+  else if(m.type==='wf:load'&&typeof m.svgText==='string'){window.__ed.openSVG(m.svgText,typeof m.name==='string'?m.name:'지도'); last=window.__ed.exportSVG(); syncCard();}});
+send({type:'wf:ready'});
 })();
 </script>
 </body></html>
