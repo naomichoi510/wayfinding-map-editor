@@ -12,4 +12,4 @@ SVG 실내지도를 열고, 피그마 범례(Map Components · 실내지도)의 
 
 - CMS → 편집기: `wf:floors {floors:[{id,name,code}], selectedId}`, `wf:load {svgText, name}`
 - 편집기 → CMS: `wf:ready`, `wf:select-floor {floorId}`, `wf:add-floor`, `wf:floor-menu {floorId, action}` (`edit` · `replace-svg` · `replace-plan` · `delete`), `wf:changed {svgText}`
-- 부모 창의 origin 은 `parentOrigin` 쿼리로 지정할 수 있고, 없으면 편집기와 같은 origin 만 받습니다.
+- 부모 창의 origin 은 `parentOrigin` 쿼리로 지정할 수 있고, 없으면 편집기와 같은 origin(self.origin) 만 받습니다.

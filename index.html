@@ -527,7 +527,7 @@ const syncCard=()=>{const ed=window.__ed; if(!ed) return; card.hidden=embed?ed.s
 document.addEventListener('pointerup',()=>setTimeout(syncCard)); document.addEventListener('keyup',()=>setTimeout(syncCard)); document.addEventListener('click',()=>setTimeout(syncCard)); syncCard();
 if(!embed) return;
 document.documentElement.classList.add('embed');
-const parentOrigin=new URLSearchParams(location.search).get('parentOrigin')||location.origin;
+const parentOrigin=new URLSearchParams(location.search).get('parentOrigin')||self.origin; // self.origin, not location.origin: an srcdoc frame keeps its parent's origin
 const target=parentOrigin==='null'?'*':parentOrigin; // a file:// preview has an opaque origin
 const send=m=>{if(window.parent!==window) window.parent.postMessage(m,target);};
 $('floorSec').hidden=false; $('floorDiv').hidden=false;
