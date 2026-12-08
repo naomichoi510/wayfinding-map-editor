@@ -47,12 +47,13 @@ header b{font-size:16px;font-weight:700;margin-right:6px}
 /* Tool panel (Figma 558:7712): 340 wide, radius 20, padding 20, gap 18 */
 .tool{position:absolute;left:20px;top:20px;bottom:20px;width:340px;background:var(--neutral-0);border-radius:var(--radius-20);box-shadow:var(--shadow-panel);overflow:hidden;padding:8px 6px 8px 0;display:flex;z-index:2}
 /* scrolls inside the rounded panel, so the corners stay round; thin scrollbar in the main blue */
-.tool-scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 12px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin;scrollbar-color:var(--blue-500) transparent;scrollbar-gutter:stable}
+.tool-scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 12px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-gutter:stable}
 .tool-scroll>*{flex:none}
 .tool-scroll::-webkit-scrollbar{width:6px}
 .tool-scroll::-webkit-scrollbar-track{background:transparent}
 .tool-scroll::-webkit-scrollbar-thumb{background:var(--blue-500);border-radius:var(--radius-999)}
-.insp-card{scrollbar-width:thin;scrollbar-color:var(--blue-500) transparent}
+@supports not selector(::-webkit-scrollbar){.tool-scroll,.insp-card{scrollbar-width:thin;scrollbar-color:var(--blue-500) transparent}}
+.tool-scroll::-webkit-scrollbar-button,.insp-card::-webkit-scrollbar-button{display:none}
 .insp-card::-webkit-scrollbar{width:6px}
 .insp-card::-webkit-scrollbar-thumb{background:var(--blue-500);border-radius:var(--radius-999)}
 .sec{display:flex;flex-direction:column;gap:10px}
